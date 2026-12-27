@@ -9,7 +9,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/TMGH/",
-    "searchText": "TMGH طلعت مصطفى القابضة مجموعة طلعت مصطفى القابضة (مثال توضيحي) Talaat Moustafa Group Holding العقارات متوافق وفق منهجية EGX33"
+    "searchText": "TMGH طلعت مصطفى القابضة مجموعة طلعت مصطفى القابضة (مثال توضيحي) Talaat Moustafa Group Holding العقارات"
   },
   {
     "symbol": "ETEL",
@@ -21,7 +21,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/ETEL/",
-    "searchText": "ETEL المصرية للاتصالات المصرية للاتصالات (مثال توضيحي) Telecom Egypt الاتصالات وتكنولوجيا المعلومات متوافق وفق منهجية EGX33"
+    "searchText": "ETEL المصرية للاتصالات المصرية للاتصالات (مثال توضيحي) Telecom Egypt الاتصالات وتكنولوجيا المعلومات"
   },
   {
     "symbol": "FWRY",
@@ -33,7 +33,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/FWRY/",
-    "searchText": "FWRY فوري للمدفوعات فوري لتكنولوجيا البنوك والمدفوعات (مثال توضيحي) Fawry for Banking Technology الاتصالات وتكنولوجيا المعلومات متوافق وفق منهجية EGX33"
+    "searchText": "FWRY فوري للمدفوعات فوري لتكنولوجيا البنوك والمدفوعات (مثال توضيحي) Fawry for Banking Technology الاتصالات وتكنولوجيا المعلومات"
   },
   {
     "symbol": "ABUK",
@@ -45,7 +45,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/ABUK/",
-    "searchText": "ABUK أبو قير للأسمدة أبو قير للأسمدة والصناعات الكيماوية (مثال توضيحي) Abu Qir Fertilizers الموارد الأساسية والكيماويات متوافق وفق منهجية EGX33"
+    "searchText": "ABUK أبو قير للأسمدة أبو قير للأسمدة والصناعات الكيماوية (مثال توضيحي) Abu Qir Fertilizers الموارد الأساسية والكيماويات"
   },
   {
     "symbol": "MFPC",
@@ -57,7 +57,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/MFPC/",
-    "searchText": "MFPC موبكو للأسمدة مصر لإنتاج الأسمدة - موبكو (مثال توضيحي) Misr Fertilizers Production (MOPCO) الموارد الأساسية والكيماويات متوافق وفق منهجية EGX33"
+    "searchText": "MFPC موبكو للأسمدة مصر لإنتاج الأسمدة - موبكو (مثال توضيحي) Misr Fertilizers Production (MOPCO) الموارد الأساسية والكيماويات"
   },
   {
     "symbol": "SWDY",
@@ -69,7 +69,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/SWDY/",
-    "searchText": "SWDY السويدي إلكتريك السويدي إلكتريك (مثال توضيحي) Elsewedy Electric الصناعة والخدمات الصناعية متوافق وفق منهجية EGX33"
+    "searchText": "SWDY السويدي إلكتريك السويدي إلكتريك (مثال توضيحي) Elsewedy Electric الصناعة والخدمات الصناعية"
   },
   {
     "symbol": "ADIB",
@@ -81,7 +81,7 @@
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
     "url": "/nabd-alsouq-preview/stocks/ADIB/",
-    "searchText": "ADIB أبو ظبي الإسلامي - مصر مصرف أبو ظبي الإسلامي - مصر (مثال توضيحي) Abu Dhabi Islamic Bank Egypt البنوك والخدمات المالية متوافق وفق منهجية EGX33"
+    "searchText": "ADIB أبو ظبي الإسلامي - مصر مصرف أبو ظبي الإسلامي - مصر (مثال توضيحي) Abu Dhabi Islamic Bank Egypt البنوك والخدمات المالية"
   },
   {
     "symbol": "COMI",
@@ -93,7 +93,7 @@
     "statusShortLabel": "غير متوافق",
     "badgeClass": "badge--non-compliant",
     "url": "/nabd-alsouq-preview/stocks/COMI/",
-    "searchText": "COMI البنك التجاري الدولي البنك التجاري الدولي - مصر (مثال توضيحي) Commercial International Bank (CIB) البنوك والخدمات المالية غير متوافق وفق منهجية EGX33"
+    "searchText": "COMI البنك التجاري الدولي البنك التجاري الدولي - مصر (مثال توضيحي) Commercial International Bank (CIB) البنوك والخدمات المالية"
   },
   {
     "symbol": "EAST",
@@ -105,7 +105,7 @@
     "statusShortLabel": "غير متوافق",
     "badgeClass": "badge--non-compliant",
     "url": "/nabd-alsouq-preview/stocks/EAST/",
-    "searchText": "EAST الشرقية للدخان الشرقية - إيسترن كومباني (مثال توضيحي) Eastern Company الأغذية والمشروبات والسلع الاستهلاكية غير متوافق وفق منهجية EGX33"
+    "searchText": "EAST الشرقية للدخان الشرقية - إيسترن كومباني (مثال توضيحي) Eastern Company الأغذية والمشروبات والسلع الاستهلاكية"
   },
   {
     "symbol": "ORWE",
@@ -117,7 +117,7 @@
     "statusShortLabel": "قيد المراجعة",
     "badgeClass": "badge--review",
     "url": "/nabd-alsouq-preview/stocks/ORWE/",
-    "searchText": "ORWE النساجون الشرقيون النساجون الشرقيون للسجاد (مثال توضيحي) Oriental Weavers المنسوجات والسلع المعمرة قيد المراجعة الدورية"
+    "searchText": "ORWE النساجون الشرقيون النساجون الشرقيون للسجاد (مثال توضيحي) Oriental Weavers المنسوجات والسلع المعمرة"
   },
   {
     "symbol": "HRHO",
@@ -129,7 +129,7 @@
     "statusShortLabel": "بيانات غير مكتملة",
     "badgeClass": "badge--incomplete",
     "url": "/nabd-alsouq-preview/stocks/HRHO/",
-    "searchText": "HRHO إي إف جي القابضة مجموعة إي إف جي القابضة (مثال توضيحي) EFG Holding البنوك والخدمات المالية بيانات غير مكتملة"
+    "searchText": "HRHO إي إف جي القابضة مجموعة إي إف جي القابضة (مثال توضيحي) EFG Holding البنوك والخدمات المالية"
   },
   {
     "symbol": "JUFO",
@@ -141,6 +141,6 @@
     "statusShortLabel": "بيانات غير مكتملة",
     "badgeClass": "badge--incomplete",
     "url": "/nabd-alsouq-preview/stocks/JUFO/",
-    "searchText": "JUFO جهينة للصناعات الغذائية جهينة للصناعات الغذائية (مثال توضيحي) Juhayna Food Industries الأغذية والمشروبات والسلع الاستهلاكية بيانات غير مكتملة"
+    "searchText": "JUFO جهينة للصناعات الغذائية جهينة للصناعات الغذائية (مثال توضيحي) Juhayna Food Industries الأغذية والمشروبات والسلع الاستهلاكية"
   }
 ]

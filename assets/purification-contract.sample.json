@@ -1,0 +1,113 @@
+{
+  "notice": "ILLUSTRATIVE DEMO RECORDS ONLY — NOT FINAL APPROVED DATA",
+  "records": [
+    {
+      "symbol": "TMGH",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-12",
+      "purificationRatio": 1.8,
+      "methodology": "EGX33",
+      "source": "القوائم المالية الدورية المنشورة [PLACEHOLDER — مثال توضيحي، دون نسخ من مواقع أخرى]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "ETEL",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-15",
+      "purificationRatio": 2.15,
+      "methodology": "EGX33",
+      "source": "القوائم المالية المنشورة للشركة [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "FWRY",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-10",
+      "purificationRatio": 1.4,
+      "methodology": "EGX33",
+      "source": "الإفصاحات والقوائم المالية الرسمية [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "ABUK",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-08",
+      "purificationRatio": 2.6,
+      "methodology": "EGX33",
+      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "MFPC",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-11",
+      "purificationRatio": 1.95,
+      "methodology": "EGX33",
+      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "SWDY",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-16",
+      "purificationRatio": 1.25,
+      "methodology": "EGX33",
+      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "ADIB",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": "2026-11-09",
+      "purificationRatio": 0,
+      "methodology": "EGX33",
+      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "approved"
+    },
+    {
+      "symbol": "COMI",
+      "statementPeriodEnd": null,
+      "statementIssueDate": null,
+      "purificationRatio": null,
+      "methodology": "EGX33",
+      "source": "قائمة مؤشر EGX33 [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "not_applicable"
+    },
+    {
+      "symbol": "EAST",
+      "statementPeriodEnd": null,
+      "statementIssueDate": null,
+      "purificationRatio": null,
+      "methodology": "EGX33",
+      "source": "قائمة مؤشر EGX33 [PLACEHOLDER — مثال توضيحي]",
+      "dataStatus": "not_applicable"
+    },
+    {
+      "symbol": "ORWE",
+      "statementPeriodEnd": null,
+      "statementIssueDate": null,
+      "purificationRatio": null,
+      "methodology": "EGX33",
+      "source": "قوائم مالية قيد المراجعة [PLACEHOLDER]",
+      "dataStatus": "under_review"
+    },
+    {
+      "symbol": "HRHO",
+      "statementPeriodEnd": null,
+      "statementIssueDate": null,
+      "purificationRatio": null,
+      "methodology": "EGX33",
+      "source": "لم يُربط بعد (البيانات غير مكتملة — حالة توضيحية)",
+      "dataStatus": "incomplete"
+    },
+    {
+      "symbol": "JUFO",
+      "statementPeriodEnd": "2026-09-30",
+      "statementIssueDate": null,
+      "purificationRatio": null,
+      "methodology": "EGX33",
+      "source": "القوائم المالية المنشورة (ناقصة الإيضاحات — حالة توضيحية)",
+      "dataStatus": "incomplete"
+    }
+  ]
+}

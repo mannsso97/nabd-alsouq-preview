@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NabdAlSouqStockPurificationRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "symbol",
+    "statementPeriodEnd",
+    "statementIssueDate",
+    "purificationRatio",
+    "methodology",
+    "source",
+    "dataStatus"
+  ],
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "رمز السهم في البورصة المصرية (مثال: TMGH)."
+    },
+    "statementPeriodEnd": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "نهاية فترة القوائم المالية بصيغة YYYY-MM-DD (أو null عند عدم التوفر)."
+    },
+    "statementIssueDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "تاريخ إصدار/اعتماد القوائم المالية بصيغة YYYY-MM-DD — يظهر في الموقع فقط."
+    },
+    "purificationRatio": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "نسبة التطهير التقديرية (%)، تكون null عند غياب بيانات معتمدة."
+    },
+    "methodology": {
+      "type": "string",
+      "description": "المنهجية المرجعية المعتمدة للتصنيف (مثل EGX33)."
+    },
+    "source": {
+      "type": "string",
+      "description": "مصدر القوائم المالية أو قائمة المؤشر الموثق."
+    },
+    "dataStatus": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "incomplete",
+        "under_review",
+        "not_applicable"
+      ],
+      "description": "حالة اعتماد البيانات؛ لا تُعرض نسبة التطهير أو درجة النقاء إلا عند approved."
+    }
+  }
+}
