@@ -7,7 +7,7 @@
       "statementIssueDate": "2026-11-12",
       "purificationRatio": 1.8,
       "methodology": "EGX33",
-      "source": "القوائم المالية الدورية المنشورة [PLACEHOLDER — مثال توضيحي، دون نسخ من مواقع أخرى]",
+      "source": "القوائم المالية الدورية المنشورة (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -16,7 +16,7 @@
       "statementIssueDate": "2026-11-15",
       "purificationRatio": 2.15,
       "methodology": "EGX33",
-      "source": "القوائم المالية المنشورة للشركة [PLACEHOLDER — مثال توضيحي]",
+      "source": "القوائم المالية الدورية المنشورة (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -25,7 +25,7 @@
       "statementIssueDate": "2026-11-10",
       "purificationRatio": 1.4,
       "methodology": "EGX33",
-      "source": "الإفصاحات والقوائم المالية الرسمية [PLACEHOLDER — مثال توضيحي]",
+      "source": "الإفصاحات والقوائم المالية الدورية (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -34,7 +34,7 @@
       "statementIssueDate": "2026-11-08",
       "purificationRatio": 2.6,
       "methodology": "EGX33",
-      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "source": "القوائم المالية الدورية المنشورة (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -43,7 +43,7 @@
       "statementIssueDate": "2026-11-11",
       "purificationRatio": 1.95,
       "methodology": "EGX33",
-      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "source": "القوائم المالية الدورية المنشورة (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -52,7 +52,7 @@
       "statementIssueDate": "2026-11-16",
       "purificationRatio": 1.25,
       "methodology": "EGX33",
-      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "source": "القوائم المالية الدورية المنشورة (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -61,7 +61,7 @@
       "statementIssueDate": "2026-11-09",
       "purificationRatio": 0,
       "methodology": "EGX33",
-      "source": "القوائم المالية المنشورة [PLACEHOLDER — مثال توضيحي]",
+      "source": "القوائم المالية الدورية المنشورة (مثال توضيحي)",
       "dataStatus": "approved"
     },
     {
@@ -70,7 +70,7 @@
       "statementIssueDate": null,
       "purificationRatio": null,
       "methodology": "EGX33",
-      "source": "قائمة مؤشر EGX33 [PLACEHOLDER — مثال توضيحي]",
+      "source": "قائمة مؤشر EGX33 (مثال توضيحي)",
       "dataStatus": "not_applicable"
     },
     {
@@ -79,7 +79,7 @@
       "statementIssueDate": null,
       "purificationRatio": null,
       "methodology": "EGX33",
-      "source": "قائمة مؤشر EGX33 [PLACEHOLDER — مثال توضيحي]",
+      "source": "قائمة مؤشر EGX33 (مثال توضيحي)",
       "dataStatus": "not_applicable"
     },
     {
@@ -88,7 +88,7 @@
       "statementIssueDate": null,
       "purificationRatio": null,
       "methodology": "EGX33",
-      "source": "قوائم مالية قيد المراجعة [PLACEHOLDER]",
+      "source": "قوائم مالية قيد المراجعة الدورية",
       "dataStatus": "under_review"
     },
     {
@@ -97,7 +97,7 @@
       "statementIssueDate": null,
       "purificationRatio": null,
       "methodology": "EGX33",
-      "source": "لم يُربط بعد (البيانات غير مكتملة — حالة توضيحية)",
+      "source": "بيانات مالية غير مكتملة حاليًا",
       "dataStatus": "incomplete"
     },
     {
@@ -106,7 +106,7 @@
       "statementIssueDate": null,
       "purificationRatio": null,
       "methodology": "EGX33",
-      "source": "القوائم المالية المنشورة (ناقصة الإيضاحات — حالة توضيحية)",
+      "source": "القوائم المالية المنشورة (إيضاحات غير مكتملة)",
       "dataStatus": "incomplete"
     }
   ]
