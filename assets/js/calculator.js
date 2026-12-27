@@ -1,8 +1,14 @@
 /* Interactive Purification Calculator for «نبض السوق»
- * - Opens cleanly from general URL (/purification-calculator/) with NO preselected stock (no ?symbol=).
- * - Includes accessible info popover for «إجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير) (ج.م)» with Escape close.
- * - Displays statementPeriodEnd, statementIssueDate, purificationRatio, display-only purityScore (100% - ratio), and dataStatus.
- * - Never fabricates ratios or purity scores when selected stock has incomplete / under_review / not_applicable data.
+ *
+ * Chosen Consistent Calculation Behavior (UX Fix #9):
+ * - Explicit Submit («احسب قيمة التطهير التقديرية»):
+ *   1. Starts completely empty: no stock preselected, no amount, no ratio, no result.
+ *   2. Any edit to any field, invalid value (empty/zero amount, ratio <0 or >100),
+ *      or selecting an incomplete/under_review/non-compliant stock IMMEDIATELY clears/hides
+ *      any previous result so stale or intermediate values are NEVER shown as final.
+ *   3. Clicking «احسب» validates all inputs and displays the full documented result card.
+ *   4. Clicking «إعادة التعيين» resets all fields, stock selection, validation messages,
+ *      info popover, and result back to the exact initial empty state.
  */
 (function () {
   const form = document.getElementById('purification-form');
@@ -27,6 +33,11 @@
   const errorBox = document.getElementById('calc-error');
   const errorText = document.getElementById('calc-error-text');
 
+  const resultEmpty = document.getElementById('calc-result-empty');
+  const resultEmptyTitle = document.getElementById('calc-empty-title');
+  const resultEmptyText = document.getElementById('calc-empty-text');
+  const resultContent = document.getElementById('calc-result-content');
+
   const outAmount = document.getElementById('out-purification-amount');
   const outPurity = document.getElementById('out-purity-score');
   const outPurityNote = document.getElementById('out-purity-note');
@@ -40,13 +51,16 @@
   const outNet = document.getElementById('out-net-amount');
 
   const DEFAULT_FORMULA =
-    'قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير) × (نسبة التطهير التقديرية ÷ 100) [معادلة أولية — بانتظار اعتماد المعادلة التفصيلية للنسبة]';
+    'قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)';
   const DEFAULT_SOURCE = 'إدخال يدوي من المستخدم (أمثلة توضيحية فقط — دون نسخ من مواقع أخرى)';
   const DEFAULT_PERIOD = 'غير مرتبط بسهم محدد (إدخال يدوي)';
   const DEFAULT_ISSUE = 'غير مرتبط بسهم محدد (إدخال يدوي)';
   const DEFAULT_PURITY_NOTE = 'درجة النقاء = 100% − نسبة التطهير، للعرض فقط، من نفس الفترة والمنهجية';
+  const DEFAULT_EMPTY_TITLE = 'أدخل البيانات ثم اضغط «احسب قيمة التطهير التقديرية»';
+  const DEFAULT_EMPTY_TEXT =
+    'ستظهر هنا قيمة التطهير التقديرية، ودرجة النقاء للعرض فقط، وفترة القوائم المالية وتاريخ إصدارها، وحالة البيانات، والمدخلات والمعادلة والمصدر.';
 
-  // Accessible Info Popover (open/close button, click outside, Escape key)
+  // Accessible Info Popover (toggle on button click, close button, outside click, Escape key)
   function setInfoOpen(open, restoreFocus) {
     if (!infoBtn || !infoPopover) return;
     infoPopover.hidden = !open;
@@ -100,6 +114,26 @@
     errorText.textContent = '';
   }
 
+  // Immediately clear & hide any previous result so stale/intermediate values are never displayed
+  function clearResult(customTitle, customText) {
+    resultContent.hidden = true;
+    resultEmpty.hidden = false;
+    resultEmptyTitle.textContent = customTitle || DEFAULT_EMPTY_TITLE;
+    resultEmptyText.textContent = customText || DEFAULT_EMPTY_TEXT;
+
+    outAmount.textContent = '';
+    outPurity.textContent = '';
+    outPurityNote.textContent = '';
+    outDataStatus.textContent = '';
+    outPeriodEnd.textContent = '';
+    outIssueDate.textContent = '';
+    outRatio.textContent = '';
+    outInputs.textContent = '';
+    outFormula.textContent = '';
+    outSource.textContent = '';
+    outNet.textContent = '';
+  }
+
   function syncMode() {
     const isPerShare = modeSelect.value === 'per-share';
     totalGroup.hidden = isPerShare;
@@ -111,12 +145,13 @@
 
   function getSelectedStockState() {
     const opt = stockSelect.options[stockSelect.selectedIndex];
-    if (!opt || opt.value === 'custom') {
+    if (!opt || !opt.value) {
       return { isCustom: true, available: true };
     }
     return {
       isCustom: false,
       symbol: opt.value,
+      name: opt.getAttribute('data-name') || opt.textContent.trim(),
       available: opt.getAttribute('data-available') === 'true',
       ratio: opt.getAttribute('data-ratio') || '',
       purity: opt.getAttribute('data-purity') || '',
@@ -132,70 +167,53 @@
     };
   }
 
-  function applySelectedStock() {
+  function handleStockSelectionChange() {
+    clearError();
+    clearResult();
+
     const state = getSelectedStockState();
     if (state.isCustom) {
       stockWarning.hidden = true;
       ratioInput.disabled = false;
-      outDataStatus.textContent = 'إدخال يدوي (لم يتم اختيار سهم)';
-      outDataStatus.className = 'badge badge--demo';
-      outPeriodEnd.textContent = DEFAULT_PERIOD;
-      outIssueDate.textContent = DEFAULT_ISSUE;
-      outSource.textContent = DEFAULT_SOURCE;
-      outFormula.textContent = DEFAULT_FORMULA;
-      outPurityNote.textContent = DEFAULT_PURITY_NOTE;
+      ratioInput.value = '';
       return;
     }
-
-    outDataStatus.textContent = state.dataStatusLabel;
-    outDataStatus.className = 'badge ' + state.dataStatusBadge;
-    outPeriodEnd.textContent = state.periodEnd
-      ? state.periodEnd + ' (مثال توضيحي)'
-      : 'غير متوفر (البيانات غير مكتملة / قيد المراجعة)';
-    outIssueDate.textContent = state.issueDate
-      ? state.issueDate + ' (مثال توضيحي)'
-      : 'غير متوفر (البيانات غير مكتملة / قيد المراجعة)';
-    outSource.textContent = state.source;
-    outFormula.textContent = state.formula;
 
     if (state.available && state.ratio !== '') {
       stockWarning.hidden = true;
       ratioInput.disabled = false;
       ratioInput.value = Number(state.ratio).toFixed(2);
-      outPurityNote.textContent =
-        'درجة النقاء = 100% − نسبة التطهير، للعرض فقط، من نفس الفترة (' +
-        state.periodEnd +
-        ') والمنهجية (' +
-        state.methodology +
-        ')';
     } else {
       ratioInput.disabled = true;
       ratioInput.value = '';
-      stockWarningText.textContent =
+      const msg =
         state.reason ||
-        'البيانات غير مكتملة / قيد المراجعة: لا تتوفر نسبة تطهير معتمدة لهذا السهم حاليًا ولا تُعرض أرقام مخترعة.';
+        'البيانات غير مكتملة / قيد المراجعة: لا تتوفر نسبة تطهير معتمدة لهذا السهم حاليًا.';
+      stockWarningText.textContent = msg;
       stockWarning.hidden = false;
-      outPurityNote.textContent =
-        'لا تُحسب درجة النقاء عند غياب بيانات معتمدة (البيانات غير مكتملة / قيد المراجعة).';
+      clearResult(
+        state.dataStatusLabel,
+        'لا تُعرض نسبة تطهير أو درجة نقاء لهذا السهم دون بيانات معتمدة. يمكنك اختيار سهم آخر مكتمل البيانات أو العودة إلى الإدخال اليدوي.'
+      );
     }
   }
 
-  function compute() {
+  function validateAndCompute() {
     clearError();
     const state = getSelectedStockState();
 
-    // If user selected a stock whose data is incomplete / under_review / not_applicable, never fabricate outputs
+    // Guard incomplete / under_review / non-compliant stocks — never fabricate numbers
     if (!state.isCustom && !state.available) {
-      outAmount.textContent = 'غير متاح';
-      outPurity.textContent = 'غير متاح';
-      outRatio.textContent = 'غير متاحة (' + state.dataStatusLabel + ')';
-      outInputs.textContent =
-        'السهم المختار (' +
-        state.symbol +
-        ') في حالة «' +
-        state.dataStatusLabel +
-        '» — اختر «إدخال يدوي مخصص» أو سهمًا مكتمل البيانات للحساب.';
-      outNet.textContent = 'غير متاح';
+      const msg =
+        state.reason ||
+        'البيانات غير مكتملة / قيد المراجعة: لا يمكن حساب التطهير لهذا السهم حاليًا دون بيانات معتمدة.';
+      stockWarningText.textContent = msg;
+      stockWarning.hidden = false;
+      clearResult(
+        state.dataStatusLabel,
+        'لا تُعرض نسبة تطهير أو درجة نقاء لهذا السهم دون بيانات معتمدة.'
+      );
+      showError(msg);
       return;
     }
 
@@ -204,10 +222,21 @@
     let inputsSummary = '';
 
     if (isPerShare) {
-      const shares = Number(sharesInput.value);
-      const dps = Number(dpsInput.value);
-      if (!Number.isFinite(shares) || shares < 0 || !Number.isFinite(dps) || dps < 0) {
-        showError('يرجى إدخال قيم رقمية صحيحة وغير سالبة لعدد الأسهم والتوزيع النقدي للسهم.');
+      const sharesRaw = sharesInput.value.trim();
+      const dpsRaw = dpsInput.value.trim();
+      const shares = Number(sharesRaw);
+      const dps = Number(dpsRaw);
+
+      if (!sharesRaw || !Number.isFinite(shares) || shares <= 0) {
+        clearResult();
+        showError('يرجى إدخال عدد أسهم صحيح أكبر من صفر.');
+        sharesInput.focus();
+        return;
+      }
+      if (!dpsRaw || !Number.isFinite(dps) || dps <= 0) {
+        clearResult();
+        showError('يرجى إدخال قيمة توزيع نقدي للسهم أكبر من صفر.');
+        dpsInput.focus();
         return;
       }
       baseAmount = shares * dps;
@@ -219,18 +248,24 @@
         ' = ' +
         formatMoney(baseAmount);
     } else {
-      const total = Number(totalInput.value);
-      if (!Number.isFinite(total) || total < 0) {
-        showError('يرجى إدخال مبلغ صحيح غير سالب لإجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير).');
+      const totalRaw = totalInput.value.trim();
+      const total = Number(totalRaw);
+      if (!totalRaw || !Number.isFinite(total) || total <= 0) {
+        clearResult();
+        showError('يرجى إدخال مبلغ أكبر من صفر لإجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير).');
+        totalInput.focus();
         return;
       }
       baseAmount = total;
       inputsSummary = 'إجمالي التوزيعات المستلمة: ' + formatMoney(baseAmount);
     }
 
-    const ratio = Number(ratioInput.value);
-    if (!Number.isFinite(ratio) || ratio < 0 || ratio > 100) {
-      showError('يجب أن تكون نسبة التطهير التقديرية رقمًا بين 0% و 100%.');
+    const ratioRaw = ratioInput.value.trim();
+    const ratio = Number(ratioRaw);
+    if (!ratioRaw || !Number.isFinite(ratio) || ratio < 0 || ratio > 100) {
+      clearResult();
+      showError('يرجى إدخال نسبة تطهير تقديرية صحيحة بين 0% و 100%.');
+      ratioInput.focus();
       return;
     }
 
@@ -244,47 +279,86 @@
     outNet.textContent = formatMoney(netValue);
     outInputs.textContent =
       inputsSummary + ' · النسبة التقديرية: ' + ratio.toFixed(2) + '%';
+
+    if (state.isCustom) {
+      outDataStatus.textContent = 'إدخال يدوي (لم يتم اختيار سهم)';
+      outDataStatus.className = 'badge badge--demo';
+      outPeriodEnd.textContent = DEFAULT_PERIOD;
+      outIssueDate.textContent = DEFAULT_ISSUE;
+      outSource.textContent = DEFAULT_SOURCE;
+      outFormula.textContent = DEFAULT_FORMULA;
+      outPurityNote.textContent = DEFAULT_PURITY_NOTE;
+    } else {
+      outDataStatus.textContent = state.dataStatusLabel;
+      outDataStatus.className = 'badge ' + state.dataStatusBadge;
+      outPeriodEnd.textContent = state.periodEnd
+        ? state.periodEnd + ' (مثال توضيحي)'
+        : 'غير متوفر';
+      outIssueDate.textContent = state.issueDate
+        ? state.issueDate + ' (مثال توضيحي)'
+        : 'غير متوفر';
+      outSource.textContent = state.source;
+      outFormula.textContent = state.formula;
+      outPurityNote.textContent =
+        'درجة النقاء = 100% − نسبة التطهير، للعرض فقط، من نفس الفترة (' +
+        state.periodEnd +
+        ') والمنهجية (' +
+        state.methodology +
+        ')';
+    }
+
+    resultEmpty.hidden = true;
+    resultContent.hidden = false;
   }
 
-  // Always start on default custom state (NO ?symbol= preselection)
-  stockSelect.value = 'custom';
+  function resetAll() {
+    stockSelect.value = '';
+    modeSelect.value = 'total';
+    totalInput.value = '';
+    sharesInput.value = '';
+    dpsInput.value = '';
+    ratioInput.value = '';
+    ratioInput.disabled = false;
+    stockWarning.hidden = true;
+    clearError();
+    setInfoOpen(false, false);
+    syncMode();
+    clearResult();
+  }
+
+  // Always start completely empty (NO ?symbol= preselection, NO prefilled fields, NO initial result)
+  resetAll();
 
   modeSelect.addEventListener('change', function () {
     syncMode();
-    compute();
+    clearError();
+    clearResult();
   });
 
-  stockSelect.addEventListener('change', function () {
-    applySelectedStock();
-    compute();
-  });
+  stockSelect.addEventListener('change', handleStockSelectionChange);
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    compute();
+    validateAndCompute();
   });
 
+  // Immediately clear any stale result whenever the user edits any input;
+  // show instant validation feedback if ratio is out of bounds (>100 or <0)
   [totalInput, sharesInput, dpsInput, ratioInput].forEach(function (el) {
-    if (el) el.addEventListener('input', compute);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      clearResult();
+      clearError();
+      if (el === ratioInput && ratioInput.value.trim() !== '') {
+        const val = Number(ratioInput.value);
+        if (!Number.isFinite(val) || val < 0 || val > 100) {
+          showError('يجب أن تكون نسبة التطهير التقديرية رقمًا بين 0% و 100%.');
+        }
+      }
+    });
   });
 
   if (resetBtn) {
-    resetBtn.addEventListener('click', function () {
-      stockSelect.value = 'custom';
-      modeSelect.value = 'total';
-      totalInput.value = '2000';
-      sharesInput.value = '1000';
-      dpsInput.value = '2.00';
-      ratioInput.value = '1.80';
-      ratioInput.disabled = false;
-      setInfoOpen(false, false);
-      syncMode();
-      applySelectedStock();
-      compute();
-    });
+    resetBtn.addEventListener('click', resetAll);
   }
-
-  syncMode();
-  applySelectedStock();
-  compute();
 })();
