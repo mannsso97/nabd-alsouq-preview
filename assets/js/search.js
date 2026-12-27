@@ -1,27 +1,16 @@
-/* Instant stock search widget for Home & 404 pages with empty & error states */
+/* Instant stock search widget for Home & 404 pages with empty, error & basePath support */
 (function () {
   const widgets = document.querySelectorAll('[data-search-widget]');
   if (!widgets.length) return;
 
-  // Derive the deployment base path from this script's own URL so the
-  // search index and result links work from a sub-path (GitHub Pages
-  // project site) as well as from a domain root.
-  var BASE_PATH = (function () {
-    try {
-      var src = document.currentScript && document.currentScript.src;
-      if (src) {
-        var pathname = new URL(src).pathname;
-        var marker = '/assets/js/search.js';
-        if (pathname.endsWith(marker)) return pathname.slice(0, -marker.length);
-      }
-    } catch (e) {}
-    return '';
-  })();
+  const basePath = (document.documentElement.getAttribute('data-base-path') || '').replace(/\/+$/, '');
+  const indexUrl = basePath + '/nabd-alsouq-preview/assets/search-index.json';
+  const stocksDirUrl = basePath + '/nabd-alsouq-preview/stocks/';
 
   let indexPromise = null;
   function loadIndex() {
     if (!indexPromise) {
-      indexPromise = fetch(BASE_PATH + '/assets/search-index.json').then(function (res) {
+      indexPromise = fetch(indexUrl).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       });
@@ -77,7 +66,9 @@
         list.innerHTML =
           '<div class="search-results__empty">لا توجد نتائج مطابقة لـ «' +
           escapeHtml(query) +
-          '» في الأمثلة التوضيحية. <a href="' + BASE_PATH + '/stocks/">تصفّح دليل أسهم EGX33</a></div>';
+          '» في الأمثلة التوضيحية. <a href="' +
+          escapeHtml(stocksDirUrl) +
+          '">تصفّح دليل الأسهم الشرعية التوضيحي</a></div>';
         return;
       }
 
@@ -86,7 +77,7 @@
         .map(function (item) {
           return (
             '<a class="search-results__item" role="option" href="' +
-            escapeHtml(item.url) +
+            escapeHtml(basePath + item.url) +
             '">' +
             '<span class="search-results__meta">' +
             '<span class="search-results__symbol tabular-nums">' +
@@ -122,7 +113,9 @@
         .catch(function () {
           list.hidden = false;
           list.innerHTML =
-            '<div class="search-results__error">تعذّر تحميل فهرس البحث مؤقتًا. يمكنك فتح <a href="' + BASE_PATH + '/stocks/">دليل أسهم EGX33</a> مباشرة.</div>';
+            '<div class="search-results__error">تعذّر تحميل فهرس البحث مؤقتًا. يمكنك فتح <a href="' +
+            escapeHtml(stocksDirUrl) +
+            '">دليل الأسهم</a> مباشرة.</div>';
         });
     });
 
@@ -138,7 +131,7 @@
       });
       if (exact) {
         event.preventDefault();
-        window.location.href = exact.url;
+        window.location.href = basePath + exact.url;
       }
     });
 
