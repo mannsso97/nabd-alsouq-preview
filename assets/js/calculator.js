@@ -111,11 +111,12 @@
     } else {
       const total = Number(totalInput.value);
       if (!Number.isFinite(total) || total < 0) {
-        showError('يرجى إدخال مبلغ صحيح غير سالب للمبلغ الخاضع للتطهير.');
+        showError('يرجى إدخال مبلغ صحيح غير سالب لإجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير).');
         return;
       }
       baseAmount = total;
-      inputsSummary = 'المبلغ الخاضع للتطهير: ' + formatMoney(baseAmount);
+      inputsSummary =
+        'إجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير): ' + formatMoney(baseAmount);
     }
 
     const ratio = Number(ratioInput.value);
@@ -177,6 +178,40 @@
       syncMode();
       applySelectedStock();
       compute();
+    });
+  }
+
+  // Accessible in-flow explanation for the total-distributions field.
+  const helpToggle = document.getElementById('calc-total-help-toggle');
+  const helpPanel = document.getElementById('calc-total-help');
+  if (helpToggle && helpPanel) {
+    const setHelpOpen = function (open) {
+      helpPanel.hidden = !open;
+      helpToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        totalInput.setAttribute('aria-describedby', 'calc-total-help');
+      } else {
+        totalInput.removeAttribute('aria-describedby');
+      }
+    };
+    setHelpOpen(false);
+    helpToggle.addEventListener('click', function () {
+      setHelpOpen(helpPanel.hidden);
+    });
+    document.addEventListener('click', function (event) {
+      if (
+        !helpPanel.hidden &&
+        !helpPanel.contains(event.target) &&
+        !helpToggle.contains(event.target)
+      ) {
+        setHelpOpen(false);
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !helpPanel.hidden) {
+        setHelpOpen(false);
+        helpToggle.focus();
+      }
     });
   }
 
