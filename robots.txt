@@ -1,5 +1,6 @@
 User-agent: *
-Allow: /
-Disallow: /404.html
+Allow: /nabd-alsouq-preview/
+Disallow: /nabd-alsouq-preview/404.html
+Disallow: /nabd-alsouq-preview/404/
 
-Sitemap: https://nabdalsouq.example/sitemap.xml
+Sitemap: https://mannsso97.github.io/nabd-alsouq-preview/sitemap.xml
