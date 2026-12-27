@@ -3,10 +3,25 @@
   const widgets = document.querySelectorAll('[data-search-widget]');
   if (!widgets.length) return;
 
+  // Derive the deployment base path from this script's own URL so the
+  // search index and result links work from a sub-path (GitHub Pages
+  // project site) as well as from a domain root.
+  var BASE_PATH = (function () {
+    try {
+      var src = document.currentScript && document.currentScript.src;
+      if (src) {
+        var pathname = new URL(src).pathname;
+        var marker = '/assets/js/search.js';
+        if (pathname.endsWith(marker)) return pathname.slice(0, -marker.length);
+      }
+    } catch (e) {}
+    return '';
+  })();
+
   let indexPromise = null;
   function loadIndex() {
     if (!indexPromise) {
-      indexPromise = fetch('/nabd-alsouq-preview/assets/search-index.json').then(function (res) {
+      indexPromise = fetch(BASE_PATH + '/assets/search-index.json').then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       });
@@ -19,7 +34,7 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/nabd-alsouq-preview/g, '&quot;');
+      .replace(/"/g, '&quot;');
   }
 
   function normalizeAr(str) {
@@ -62,7 +77,7 @@
         list.innerHTML =
           '<div class="search-results__empty">لا توجد نتائج مطابقة لـ «' +
           escapeHtml(query) +
-          '» في الأمثلة التوضيحية. <a href="/nabd-alsouq-preview/stocks/">تصفّح دليل الأسهم</a></div>';
+          '» في الأمثلة التوضيحية. <a href="' + BASE_PATH + '/stocks/">تصفّح دليل أسهم EGX33</a></div>';
         return;
       }
 
@@ -107,7 +122,7 @@
         .catch(function () {
           list.hidden = false;
           list.innerHTML =
-            '<div class="search-results__error">تعذّر تحميل فهرس البحث مؤقتًا. يمكنك فتح <a href="/nabd-alsouq-preview/stocks/">دليل الأسهم</a> مباشرة.</div>';
+            '<div class="search-results__error">تعذّر تحميل فهرس البحث مؤقتًا. يمكنك فتح <a href="' + BASE_PATH + '/stocks/">دليل أسهم EGX33</a> مباشرة.</div>';
         });
     });
 
