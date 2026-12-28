@@ -355,6 +355,90 @@
         : '');
   }
 
+  function formatPercentExact(pct) {
+    if (typeof pct !== 'number' || !Number.isFinite(pct)) return 'غير متوفر';
+    const rounded2 = Number(pct.toFixed(2));
+    if (Math.abs(pct - rounded2) < 0.00005) {
+      return pct.toFixed(2) + '%';
+    }
+    return pct.toFixed(4) + '%';
+  }
+
+  function formatStatementScope(scope) {
+    if (scope === 'consolidated') return 'مجمعة';
+    if (scope === 'standalone') return 'مستقلة';
+    return scope ? String(scope) : '';
+  }
+
+  function formatComplianceStatus(status) {
+    if (status === 'compliant') return 'متوافق وفق منهجية EGX33';
+    if (status === 'non_compliant') return 'غير متوافق وفق منهجية EGX33';
+    if (status === 'under_review') return 'قيد المراجعة';
+    return status ? String(status) : 'غير محدد';
+  }
+
+  function formatPeriodText(fp) {
+    if (!fp) return 'غير متوفر';
+    const parts = [];
+    if (fp.periodStart && fp.periodEnd) {
+      parts.push(fp.periodStart + ' إلى ' + fp.periodEnd);
+    } else if (fp.periodEnd) {
+      parts.push(fp.periodEnd);
+    }
+    const meta = [];
+    if (fp.fiscalYear) meta.push('السنة المالية ' + fp.fiscalYear);
+    const scopeAr = formatStatementScope(fp.statementScope);
+    if (scopeAr) meta.push(scopeAr);
+    if (meta.length) parts.push('(' + meta.join(' · ') + ')');
+    return parts.join(' ') || 'غير متوفر';
+  }
+
+  function renderSourcesHtml(fp, sources) {
+    const items = [];
+    const seenUrls = new Set();
+
+    if (fp && (fp.sourceTitle || fp.sourceUrl)) {
+      const title = fp.sourceTitle || fp.sourceUrl;
+      if (fp.sourceUrl) {
+        seenUrls.add(fp.sourceUrl);
+        items.push(
+          '<a href="' +
+            api.escapeHtml(fp.sourceUrl) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            api.escapeHtml(title) +
+            '</a>'
+        );
+      } else {
+        items.push(api.escapeHtml(title));
+      }
+    }
+
+    if (Array.isArray(sources)) {
+      sources.forEach(function (src) {
+        if (!src) return;
+        const url = src.sourceUrl || '';
+        if (url && seenUrls.has(url)) return;
+        if (url) seenUrls.add(url);
+        const label = src.title || url || 'مصدر مالي';
+        const pub = src.publisher ? ' — ' + src.publisher : '';
+        if (url) {
+          items.push(
+            '<a href="' +
+              api.escapeHtml(url) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              api.escapeHtml(label) +
+              '</a>' +
+              api.escapeHtml(pub)
+          );
+        } else {
+          items.push(api.escapeHtml(label + pub));
+        }
+      });
+    }
+
+    return items.length ? items.join('<br />') : 'غير متوفر';
+  }
+
   function renderSharia(result) {
     if (!shariaBodyEl) return;
 
@@ -366,60 +450,104 @@
     }
 
     const status = data.dataStatus || 'incomplete';
-    const message = data.message || 'البيانات غير مكتملة / قيد المراجعة — لا توجد بيانات توافق شرعي معتمدة لهذا السهم بعد.';
-    const disclaimer = data.disclaimer || 'التصنيف وفق منهجية EGX33 وليس فتوى شرعية.';
+    const message = data.message || 'بيانات التوافق الشرعي لهذا السهم قيد المراجعة / غير مكتملة حاليًا.';
+    const disclaimer = data.disclaimer || 'التصنيف ونسبة التطهير تقدير وفق المنهجية والمصادر المعلنة، وليس فتوى شرعية.';
 
-    // Strict rule: ONLY render ratio & purityScore if Backend explicitly returns approved status with real numeric ratio
+    // Strict rule: ONLY render ratio & purityScore if Backend returns dataStatus === 'available' with a real numeric ratio (decimal 0..1)
     const pur = data.purification;
-    const ratioVal =
-      pur && typeof pur.purificationRatio === 'number'
+    const ratioDecimal =
+      pur && typeof pur.purificationRatio === 'number' && Number.isFinite(pur.purificationRatio)
         ? pur.purificationRatio
-        : typeof data.purificationRatio === 'number'
-          ? data.purificationRatio
-          : null;
+        : null;
 
-    if (status === 'approved' && ratioVal !== null && ratioVal >= 0 && ratioVal <= 100) {
-      const purityScore = Number((100 - ratioVal).toFixed(2));
-      const periodEnd = (data.financialPeriod && data.financialPeriod.periodEnd) || data.statementPeriodEnd || 'غير متوفر';
-      const issueDate = (data.financialPeriod && data.financialPeriod.issueDate) || data.statementIssueDate || 'غير متوفر';
+    if (status === 'available' && ratioDecimal !== null && ratioDecimal >= 0 && ratioDecimal <= 1) {
+      const ratioPercent = ratioDecimal * 100;
+      const purityPercent = 100 - ratioPercent;
+      const fp = data.financialPeriod || {};
+      const comp = data.compliance || {};
+      const periodText = formatPeriodText(fp);
+      const issueDate = fp.statementIssueDate || 'غير متوفر';
+      const methodLabel =
+        (pur.methodologyCode || comp.methodologyCode || 'EGX33') +
+        (pur.methodologyVersion || comp.methodologyVersion ? ' v' + (pur.methodologyVersion || comp.methodologyVersion) : '');
+      const currency = pur.currency === 'EGP' ? 'ج.م' : (pur.currency || 'ج.م');
+
+      const hasIncomeInputs =
+        typeof pur.nonCompliantIncome === 'number' && typeof pur.totalIncome === 'number';
+      const inputsHtml = hasIncomeInputs
+        ? '<div class="meta-row"><span class="meta-row__key">المدخلات المالية</span><span class="meta-row__val tabular-nums">' +
+          'الدخل غير المتوافق: ' +
+          api.escapeHtml(pur.nonCompliantIncome.toLocaleString('en-US')) +
+          ' ' +
+          api.escapeHtml(currency) +
+          ' · إجمالي الدخل: ' +
+          api.escapeHtml(pur.totalIncome.toLocaleString('en-US')) +
+          ' ' +
+          api.escapeHtml(currency) +
+          '</span></div>'
+        : '';
+
+      const formulaHtml = pur.formula
+        ? '<div class="meta-row"><span class="meta-row__key">المعادلة</span><div class="meta-row__val"><div class="formula-box">' +
+          api.escapeHtml(pur.formula) +
+          '</div></div></div>'
+        : '';
+
+      const complianceHtml = comp.status
+        ? '<div class="meta-row"><span class="meta-row__key">التوافق الشرعي</span><span class="meta-row__val">' +
+          '<strong>' +
+          api.escapeHtml(formatComplianceStatus(comp.status)) +
+          '</strong>' +
+          (comp.rationale ? '<br /><span class="form-hint" style="margin:2px 0 0;">' + api.escapeHtml(comp.rationale) + '</span>' : '') +
+          '</span></div>'
+        : '';
+
       shariaBodyEl.innerHTML =
-        '<div class="purity-summary-grid">' +
-        '<div class="purity-kpi"><span class="purity-kpi__label">نسبة التطهير التقديرية</span><strong class="purity-kpi__value tabular-nums">' +
-        ratioVal.toFixed(2) +
-        '%</strong></div>' +
-        '<div class="purity-kpi purity-kpi--emerald"><span class="purity-kpi__label">درجة النقاء (للعرض فقط — في الموقع)</span><strong class="purity-kpi__value tabular-nums">' +
-        purityScore.toFixed(2) +
-        '%</strong><span class="purity-kpi__sub">درجة النقاء = 100% − نسبة التطهير (من نفس الفترة والمنهجية)</span></div>' +
+        '<div class="purity-summary-grid" id="stock-sharia-available">' +
+        '<div class="purity-kpi"><span class="purity-kpi__label">نسبة التطهير التقديرية</span><strong class="purity-kpi__value tabular-nums" id="stock-purification-ratio">' +
+        api.escapeHtml(formatPercentExact(ratioPercent)) +
+        '</strong></div>' +
+        '<div class="purity-kpi purity-kpi--emerald"><span class="purity-kpi__label">درجة النقاء (للعرض فقط — في الموقع)</span><strong class="purity-kpi__value tabular-nums" id="stock-purity-score">' +
+        api.escapeHtml(formatPercentExact(purityPercent)) +
+        '</strong><span class="purity-kpi__sub">درجة النقاء = 100% − نسبة التطهير (من نفس الفترة والمنهجية: ' +
+        api.escapeHtml(methodLabel) +
+        ')</span></div>' +
         '</div>' +
         '<div class="meta-list">' +
-        '<div class="meta-row"><span class="meta-row__key">حالة البيانات</span><span class="meta-row__val"><span class="badge badge--compliant">بيانات معتمدة</span></span></div>' +
-        '<div class="meta-row"><span class="meta-row__key">فترة القوائم المالية</span><span class="meta-row__val tabular-nums">' +
-        api.escapeHtml(periodEnd) +
+        '<div class="meta-row"><span class="meta-row__key">حالة البيانات</span><span class="meta-row__val"><span class="badge badge--compliant" id="stock-sharia-status">بيانات متاحة ومعتمدة</span></span></div>' +
+        complianceHtml +
+        '<div class="meta-row"><span class="meta-row__key">فترة القوائم المالية</span><span class="meta-row__val tabular-nums" id="stock-statement-period">' +
+        api.escapeHtml(periodText) +
         '</span></div>' +
-        '<div class="meta-row"><span class="meta-row__key">تاريخ إصدار القوائم المالية</span><span class="meta-row__val tabular-nums">' +
+        '<div class="meta-row"><span class="meta-row__key">تاريخ إصدار / اعتماد القوائم المالية</span><span class="meta-row__val tabular-nums" id="stock-statement-issue-date">' +
         api.escapeHtml(issueDate) +
         '</span></div>' +
+        inputsHtml +
+        formulaHtml +
+        '<div class="meta-row"><span class="meta-row__key">المصدر</span><span class="meta-row__val" id="stock-sharia-source">' +
+        renderSourcesHtml(fp, data.sources) +
+        '</span></div>' +
         '</div>' +
-        '<p class="form-hint">' +
+        '<p class="form-hint" style="margin-top:10px;">' +
         api.escapeHtml(disclaimer) +
         '</p>';
       return;
     }
 
-    // Incomplete / unavailable sharia state exactly as returned by Backend (zero fabricated numbers)
+    // Under review / incomplete sharia state exactly as returned by Backend (zero fabricated numbers, no illustrative ratio)
     shariaBodyEl.innerHTML =
       '<div class="state-panel state-panel--incomplete" id="stock-sharia-incomplete" style="max-width:none;text-align:start;padding:18px;margin-bottom:14px;">' +
-      '<h3 class="state-panel__title" style="font-size:1.02rem;margin-bottom:6px;">البيانات غير مكتملة / قيد المراجعة</h3>' +
+      '<h3 class="state-panel__title" style="font-size:1.02rem;margin-bottom:6px;">قيد المراجعة / غير مكتملة</h3>' +
       '<p class="state-panel__text" style="margin-bottom:0;">' +
       api.escapeHtml(message) +
       '</p>' +
       '</div>' +
       '<div class="meta-list">' +
-      '<div class="meta-row"><span class="meta-row__key">حالة بيانات التوافق</span><span class="meta-row__val"><span class="badge badge--incomplete" id="stock-sharia-status">البيانات غير مكتملة</span></span></div>' +
+      '<div class="meta-row"><span class="meta-row__key">حالة بيانات التوافق</span><span class="meta-row__val"><span class="badge badge--incomplete" id="stock-sharia-status">قيد المراجعة / غير مكتملة</span></span></div>' +
       '<div class="meta-row"><span class="meta-row__key">نسبة التطهير التقديرية</span><span class="meta-row__val">غير متاحة لحين اعتماد بيانات السهم</span></div>' +
       '<div class="meta-row"><span class="meta-row__key">درجة النقاء (للعرض فقط)</span><span class="meta-row__val">غير متاحة — لا تُحسب دون نسبة تطهير معتمدة</span></div>' +
       '</div>' +
-      '<p class="form-hint">' +
+      '<p class="form-hint" style="margin-top:10px;">' +
       api.escapeHtml(disclaimer) +
       '</p>';
   }
