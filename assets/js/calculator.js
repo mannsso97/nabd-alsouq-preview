@@ -1,17 +1,24 @@
 /* Interactive Purification Calculator for «نبض السوق»
  *
  * Connected to real Backend endpoints (zero embedded illustrative ratios/dates):
- * - GET /v1/stocks -> populates stock selector with real EGX stocks (name-only)
+ * - GET /v1/stocks -> populates searchable combobox with real EGX stocks (name-only visible options;
+ *   searchable by Arabic name and/or symbol)
  * - GET /v1/sharia/stocks/{symbol} -> fetches real approved purification data or under_review/incomplete state
+ *
+ * Accessible Combobox / Listbox Pattern:
+ * - Full keyboard navigation: ArrowDown, ArrowUp, Home, End, Enter, Escape
+ * - ARIA attributes: role="combobox", aria-autocomplete="list", aria-expanded, aria-controls,
+ *   aria-activedescendant, role="listbox", role="option", aria-selected, accessible no-results status
+ * - Touch & mouse support with usable targets (>= 44px) and zero horizontal clipping on 360px/320px
  *
  * Preserved UX Behavior:
  * - Explicit Submit («احسب قيمة التطهير التقديرية»):
  *   1. Starts completely empty: no stock preselected, no ?symbol= preselect, no amount, no ratio, no result.
- *   2. Any edit to any field, invalid value (empty/zero amount, ratio <0 or >100),
+ *   2. Any typing in search, clearing selection, editing any input, invalid value (empty/zero amount, ratio <0 or >100),
  *      or selecting an under_review/incomplete/unavailable stock IMMEDIATELY clears/hides
- *      any previous result so stale or intermediate values are NEVER shown as final.
+ *      any previous result, ratio, and status so stale or intermediate values are NEVER shown as final.
  *   3. Clicking «احسب» validates all inputs and displays the full documented result card.
- *   4. Clicking «إعادة التعيين» resets all fields, stock selection, validation messages,
+ *   4. Clicking «إعادة التعيين» resets all fields, stock search/selection, validation messages,
  *      info popover, and result back to the exact initial empty state.
  */
 (function () {
@@ -20,7 +27,15 @@
 
   const api = window.NabdApi || null;
 
-  const stockSelect = document.getElementById('calc-stock');
+  const comboboxWrap = document.getElementById('calc-stock-combobox');
+  const stockSearchInput = document.getElementById('calc-stock-search');
+  const stockClearBtn = document.getElementById('calc-stock-clear');
+  const stockToggleBtn = document.getElementById('calc-stock-toggle');
+  const stockHiddenInput = document.getElementById('calc-stock');
+  const stockListbox = document.getElementById('calc-stock-listbox');
+  const stockOptionsWrap = document.getElementById('calc-stock-options');
+  const stockNoResults = document.getElementById('calc-stock-no-results');
+
   const stockWarning = document.getElementById('calc-stock-warning');
   const stockWarningText = document.getElementById('calc-stock-warning-text');
   const modeSelect = document.getElementById('calc-mode');
@@ -66,6 +81,12 @@
   const DEFAULT_EMPTY_TEXT =
     'ستظهر هنا قيمة التطهير التقديرية، ودرجة النقاء للعرض فقط، وفترة القوائم المالية وتاريخ إصدارها، وحالة البيانات، والمدخلات والمعادلة والمصدر.';
 
+  // Searchable combobox catalog & UI state
+  let stocksCatalog = []; // [{ symbol, nameAr, normName, normSymbol }]
+  let filteredStocks = [];
+  let isListboxOpen = false;
+  let activeOptionIndex = -1;
+
   // Active live sharia state for currently selected stock
   let activeSymbol = '';
   let activeShariaData = null; // Raw API payload from /v1/sharia/stocks/{symbol}
@@ -83,6 +104,17 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function normalizeArabic(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ');
   }
 
   function formatPercentExact(pct) {
@@ -236,6 +268,162 @@
     outNet.textContent = '';
   }
 
+  function clearStockSelectionState() {
+    requestSeq += 1;
+    activeSymbol = '';
+    activeShariaData = null;
+    activeRatioDecimal = null;
+    activeLoading = false;
+    activeUnavailableReason = '';
+    userModifiedRatio = false;
+
+    if (stockHiddenInput) stockHiddenInput.value = '';
+    ratioInput.value = '';
+    ratioInput.disabled = false;
+    stockWarning.hidden = true;
+    stockWarningText.textContent = '';
+    clearError();
+    clearResult();
+  }
+
+  function updateClearButtonVisibility() {
+    if (!stockClearBtn || !stockSearchInput) return;
+    stockClearBtn.hidden = stockSearchInput.value.trim().length === 0 && !activeSymbol;
+  }
+
+  function setActiveOptionIndex(idx) {
+    const optionEls = stockOptionsWrap ? stockOptionsWrap.querySelectorAll('[role="option"]') : [];
+    if (!optionEls.length || idx < 0 || idx >= optionEls.length) {
+      activeOptionIndex = -1;
+      if (stockSearchInput) stockSearchInput.setAttribute('aria-activedescendant', '');
+      optionEls.forEach(function (el) {
+        el.classList.remove('stock-combobox__option--active');
+      });
+      return;
+    }
+
+    activeOptionIndex = idx;
+    optionEls.forEach(function (el, i) {
+      if (i === idx) {
+        el.classList.add('stock-combobox__option--active');
+        if (stockSearchInput) stockSearchInput.setAttribute('aria-activedescendant', el.id);
+        if (typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      } else {
+        el.classList.remove('stock-combobox__option--active');
+      }
+    });
+  }
+
+  function filterCatalog(query) {
+    const raw = String(query || '').trim();
+    if (!raw) return stocksCatalog.slice();
+
+    const normQ = normalizeArabic(raw);
+    const upperQ = raw.toUpperCase();
+
+    const exactSymbol = [];
+    const prefixMatch = [];
+    const containsMatch = [];
+
+    stocksCatalog.forEach(function (item) {
+      const symExact = item.normSymbol === upperQ;
+      const symStarts = item.normSymbol.indexOf(upperQ) === 0;
+      const symContains = item.normSymbol.indexOf(upperQ) !== -1;
+      const nameStarts = item.normName.indexOf(normQ) === 0;
+      const nameContains = item.normName.indexOf(normQ) !== -1;
+
+      if (symExact) {
+        exactSymbol.push(item);
+      } else if (symStarts || nameStarts) {
+        prefixMatch.push(item);
+      } else if (symContains || nameContains) {
+        containsMatch.push(item);
+      }
+    });
+
+    return exactSymbol.concat(prefixMatch, containsMatch);
+  }
+
+  function renderListboxOptions(query) {
+    if (!stockOptionsWrap || !stockNoResults) return;
+    filteredStocks = filterCatalog(query);
+
+    const frag = document.createDocumentFragment();
+    filteredStocks.forEach(function (item, idx) {
+      const opt = document.createElement('div');
+      opt.setAttribute('role', 'option');
+      opt.id = 'calc-stock-opt-' + idx;
+      opt.className = 'stock-combobox__option';
+      opt.setAttribute('data-symbol', item.symbol);
+      opt.setAttribute('aria-selected', item.symbol === activeSymbol ? 'true' : 'false');
+      // UX Fix #1: STRICTLY name-only visible text (symbol is searchable but never shown in option text)
+      opt.textContent = item.nameAr;
+
+      opt.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+      });
+      opt.addEventListener('click', function () {
+        selectStockItem(item);
+      });
+
+      frag.appendChild(opt);
+    });
+
+    stockOptionsWrap.innerHTML = '';
+    stockOptionsWrap.appendChild(frag);
+
+    const hasMatches = filteredStocks.length > 0;
+    stockNoResults.hidden = hasMatches;
+    if (!hasMatches) {
+      setActiveOptionIndex(-1);
+    }
+  }
+
+  function openListbox(highlightFirst) {
+    if (!stockListbox || !stockSearchInput) return;
+    renderListboxOptions(stockSearchInput.value);
+    isListboxOpen = true;
+    stockListbox.hidden = false;
+    stockSearchInput.setAttribute('aria-expanded', 'true');
+    if (comboboxWrap) comboboxWrap.classList.add('stock-combobox--open');
+
+    if (filteredStocks.length > 0) {
+      if (highlightFirst) {
+        setActiveOptionIndex(0);
+      } else if (activeSymbol) {
+        const curIdx = filteredStocks.findIndex(function (x) {
+          return x.symbol === activeSymbol;
+        });
+        setActiveOptionIndex(curIdx >= 0 ? curIdx : 0);
+      } else {
+        setActiveOptionIndex(-1);
+      }
+    } else {
+      setActiveOptionIndex(-1);
+    }
+  }
+
+  function closeListbox() {
+    if (!stockListbox || !stockSearchInput) return;
+    isListboxOpen = false;
+    stockListbox.hidden = true;
+    stockSearchInput.setAttribute('aria-expanded', 'false');
+    stockSearchInput.setAttribute('aria-activedescendant', '');
+    activeOptionIndex = -1;
+    if (comboboxWrap) comboboxWrap.classList.remove('stock-combobox--open');
+  }
+
+  function selectStockItem(item) {
+    if (!item || !item.symbol) return;
+    if (stockSearchInput) stockSearchInput.value = item.nameAr;
+    if (stockHiddenInput) stockHiddenInput.value = item.symbol;
+    closeListbox();
+    loadStockSharia(item.symbol);
+    updateClearButtonVisibility();
+  }
+
   function syncMode() {
     const isPerShare = modeSelect.value === 'per-share';
     totalGroup.hidden = isPerShare;
@@ -245,14 +433,35 @@
     }
   }
 
-  // Populate stock dropdown from live Backend (/v1/stocks) with NAME-ONLY options and NO preselection
-  function hydrateStockDropdown() {
+  // Initialize catalog from static fallback DOM (zero embedded ratios/dates)
+  function seedFallbackCatalog() {
+    if (!stockOptionsWrap) return;
+    const nodes = stockOptionsWrap.querySelectorAll('[role="option"][data-symbol]');
+    const items = [];
+    const seen = new Set();
+    nodes.forEach(function (el) {
+      const sym = (el.getAttribute('data-symbol') || '').trim().toUpperCase();
+      const name = (el.textContent || '').trim();
+      if (!sym || !name || seen.has(sym)) return;
+      seen.add(sym);
+      items.push({
+        symbol: sym,
+        nameAr: name,
+        normName: normalizeArabic(name),
+        normSymbol: sym,
+      });
+    });
+    stocksCatalog = items;
+    renderListboxOptions('');
+  }
+
+  // Hydrate catalog from live Backend (/v1/stocks) with NAME-ONLY visible options and NO preselection
+  function hydrateStockCatalog() {
     if (!api || typeof api.fetchStocks !== 'function') return;
     api.fetchStocks().then(function (result) {
       const data = result && result.data;
       if (!data || !Array.isArray(data.stocks) || data.stocks.length === 0) return;
 
-      const prevSelected = stockSelect.value;
       const seen = new Set();
       const items = [];
 
@@ -262,7 +471,12 @@
         const name = (s.arabicName || '').trim();
         if (!sym || !name || seen.has(sym)) return;
         seen.add(sym);
-        items.push({ symbol: sym, nameAr: name });
+        items.push({
+          symbol: sym,
+          nameAr: name,
+          normName: normalizeArabic(name),
+          normSymbol: sym,
+        });
       });
 
       if (!items.length) return;
@@ -271,32 +485,16 @@
         return a.nameAr.localeCompare(b.nameAr, 'ar');
       });
 
-      const frag = document.createDocumentFragment();
-      const emptyOpt = document.createElement('option');
-      emptyOpt.value = '';
-      emptyOpt.textContent = 'اختر السهم أو اتركه للإدخال اليدوي';
-      frag.appendChild(emptyOpt);
-
-      items.forEach(function (item) {
-        const opt = document.createElement('option');
-        opt.value = item.symbol;
-        // UX Fix #1: STRICTLY name-only (no symbol, no ratio, no purity, no extra labels)
-        opt.textContent = item.nameAr;
-        frag.appendChild(opt);
-      });
-
-      stockSelect.innerHTML = '';
-      stockSelect.appendChild(frag);
-      // Preserve current user selection if any, otherwise stay completely empty (no preselection)
-      stockSelect.value = prevSelected && seen.has(prevSelected) ? prevSelected : '';
+      stocksCatalog = items;
+      renderListboxOptions(stockSearchInput ? stockSearchInput.value : '');
     });
   }
 
-  function handleStockSelectionChange() {
+  function loadStockSharia(symbol) {
     clearError();
     clearResult();
 
-    const sym = (stockSelect.value || '').trim().toUpperCase();
+    const sym = String(symbol || '').trim().toUpperCase();
     requestSeq += 1;
     const seq = requestSeq;
 
@@ -534,39 +732,124 @@
   }
 
   function resetAll() {
-    requestSeq += 1;
-    activeSymbol = '';
-    activeShariaData = null;
-    activeRatioDecimal = null;
-    activeLoading = false;
-    activeUnavailableReason = '';
-    userModifiedRatio = false;
+    if (stockSearchInput) stockSearchInput.value = '';
+    clearStockSelectionState();
+    closeListbox();
+    renderListboxOptions('');
+    updateClearButtonVisibility();
 
-    stockSelect.value = '';
     modeSelect.value = 'total';
     totalInput.value = '';
     sharesInput.value = '';
     dpsInput.value = '';
-    ratioInput.value = '';
-    ratioInput.disabled = false;
-    stockWarning.hidden = true;
-    clearError();
     setInfoOpen(false, false);
     syncMode();
-    clearResult();
   }
 
+  // Combobox event wiring
+  if (stockSearchInput) {
+    stockSearchInput.addEventListener('focus', function () {
+      if (!isListboxOpen) {
+        openListbox(false);
+      }
+    });
+
+    stockSearchInput.addEventListener('click', function () {
+      if (!isListboxOpen) {
+        openListbox(false);
+      }
+    });
+
+    stockSearchInput.addEventListener('input', function () {
+      // Immediately wipe any previous stock selection, ratio, warning, and result when typing a new search
+      if (activeSymbol || (stockHiddenInput && stockHiddenInput.value) || activeLoading || !resultContent.hidden || !stockWarning.hidden) {
+        clearStockSelectionState();
+      } else {
+        clearError();
+        clearResult();
+      }
+      updateClearButtonVisibility();
+      openListbox(true);
+    });
+
+    stockSearchInput.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (!isListboxOpen) {
+          openListbox(true);
+        } else if (filteredStocks.length > 0) {
+          const next = activeOptionIndex < filteredStocks.length - 1 ? activeOptionIndex + 1 : 0;
+          setActiveOptionIndex(next);
+        }
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!isListboxOpen) {
+          openListbox(false);
+          if (filteredStocks.length > 0) setActiveOptionIndex(filteredStocks.length - 1);
+        } else if (filteredStocks.length > 0) {
+          const prev = activeOptionIndex > 0 ? activeOptionIndex - 1 : filteredStocks.length - 1;
+          setActiveOptionIndex(prev);
+        }
+      } else if (event.key === 'Home' && isListboxOpen && filteredStocks.length > 0) {
+        event.preventDefault();
+        setActiveOptionIndex(0);
+      } else if (event.key === 'End' && isListboxOpen && filteredStocks.length > 0) {
+        event.preventDefault();
+        setActiveOptionIndex(filteredStocks.length - 1);
+      } else if (event.key === 'Enter' && isListboxOpen) {
+        event.preventDefault();
+        if (activeOptionIndex >= 0 && filteredStocks[activeOptionIndex]) {
+          selectStockItem(filteredStocks[activeOptionIndex]);
+        }
+      } else if (event.key === 'Escape' && isListboxOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeListbox();
+      }
+    });
+  }
+
+  if (stockToggleBtn) {
+    stockToggleBtn.addEventListener('mousedown', function (event) {
+      event.preventDefault();
+    });
+    stockToggleBtn.addEventListener('click', function () {
+      if (isListboxOpen) {
+        closeListbox();
+      } else {
+        openListbox(false);
+        if (stockSearchInput) stockSearchInput.focus();
+      }
+    });
+  }
+
+  if (stockClearBtn) {
+    stockClearBtn.addEventListener('click', function () {
+      if (stockSearchInput) stockSearchInput.value = '';
+      clearStockSelectionState();
+      closeListbox();
+      renderListboxOptions('');
+      updateClearButtonVisibility();
+      if (stockSearchInput) stockSearchInput.focus();
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    if (isListboxOpen && comboboxWrap && !comboboxWrap.contains(event.target)) {
+      closeListbox();
+    }
+  });
+
   // Always start completely empty (NO ?symbol= preselection, NO prefilled fields, NO initial result)
+  seedFallbackCatalog();
   resetAll();
-  hydrateStockDropdown();
+  hydrateStockCatalog();
 
   modeSelect.addEventListener('change', function () {
     syncMode();
     clearError();
     clearResult();
   });
-
-  stockSelect.addEventListener('change', handleStockSelectionChange);
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
