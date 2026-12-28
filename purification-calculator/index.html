@@ -179,7 +179,7 @@
     <header class="page-head">
       <h1 class="page-head__title">حاسبة تطهير الأسهم التقديرية في البورصة المصرية</h1>
       <p class="page-head__desc">
-        اختر السهم من القائمة أو أدخل المبلغ والنسبة يدويًا ثم اضغط «احسب» لعرض قيمة التطهير التقديرية ودرجة النقاء وتفاصيل القوائم المالية.
+        اختر السهم من القائمة لجلب بيانات التطهير المعتمدة من القوائم المالية، أو أدخل المبلغ والنسبة يدويًا ثم اضغط «احسب».
       </p>
     </header>
 
@@ -191,7 +191,7 @@
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
       </span>
-      <p class="notice__text">أمثلة الأسهم داخل حاسبة التطهير توضيحية فقط لحين اعتماد نسب التطهير الشرعية الرسمية، والتحليل تعليمي وليس توصية أو فتوى.</p>
+      <p class="notice__text">تُجلب نسب التطهير المعتمدة للأسهم المتاحة من القوائم المالية المعلنة وفق المنهجية، بينما تظهر الأسهم غير المكتملة بحالة «قيد المراجعة / غير مكتملة» دون حساب أو أرقام مخترعة. النتيجة تقديرية وليست فتوى شرعية أو توصية استثمارية.</p>
     </div>
 
     <div class="calc-layout">
@@ -203,199 +203,7 @@
             <label class="form-label" for="calc-stock">اختر السهم (اختياري)</label>
             <select id="calc-stock" class="form-select">
               <option value="" selected>اختر السهم أو اتركه للإدخال اليدوي</option>
-              <option
-      value="TMGH"
-      data-name="طلعت مصطفى القابضة"
-      data-ratio="1.8"
-      data-purity="98.2"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-12"
-      data-methodology="EGX33"
-      data-source="القوائم المالية الدورية المنشورة (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >طلعت مصطفى القابضة</option><option
-      value="ETEL"
-      data-name="المصرية للاتصالات"
-      data-ratio="2.15"
-      data-purity="97.85"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-15"
-      data-methodology="EGX33"
-      data-source="القوائم المالية الدورية المنشورة (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >المصرية للاتصالات</option><option
-      value="FWRY"
-      data-name="فوري للمدفوعات"
-      data-ratio="1.4"
-      data-purity="98.6"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-10"
-      data-methodology="EGX33"
-      data-source="الإفصاحات والقوائم المالية الدورية (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >فوري للمدفوعات</option><option
-      value="ABUK"
-      data-name="أبو قير للأسمدة"
-      data-ratio="2.6"
-      data-purity="97.4"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-08"
-      data-methodology="EGX33"
-      data-source="القوائم المالية الدورية المنشورة (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >أبو قير للأسمدة</option><option
-      value="MFPC"
-      data-name="موبكو للأسمدة"
-      data-ratio="1.95"
-      data-purity="98.05"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-11"
-      data-methodology="EGX33"
-      data-source="القوائم المالية الدورية المنشورة (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >موبكو للأسمدة</option><option
-      value="SWDY"
-      data-name="السويدي إلكتريك"
-      data-ratio="1.25"
-      data-purity="98.75"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-16"
-      data-methodology="EGX33"
-      data-source="القوائم المالية الدورية المنشورة (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >السويدي إلكتريك</option><option
-      value="ADIB"
-      data-name="أبو ظبي الإسلامي - مصر"
-      data-ratio="0"
-      data-purity="100"
-      data-available="true"
-      data-status="compliant"
-      data-data-status="approved"
-      data-data-status-label="بيانات توضيحية مكتملة للعرض (محاكاة لحالة معتمدة)"
-      data-data-status-badge="badge--compliant"
-      data-period-end="2026-09-30"
-      data-issue-date="2026-11-09"
-      data-methodology="EGX33"
-      data-source="القوائم المالية الدورية المنشورة (مثال توضيحي)"
-      data-formula="قيمة التطهير التقديرية = إجمالي التوزيعات المستلمة × (نسبة التطهير التقديرية ÷ 100)"
-      data-reason=""
-    >أبو ظبي الإسلامي - مصر</option><option
-      value="COMI"
-      data-name="البنك التجاري الدولي"
-      data-ratio=""
-      data-purity=""
-      data-available="false"
-      data-status="non_compliant"
-      data-data-status="not_applicable"
-      data-data-status-label="غير منطبق (غير متوافق وفق منهجية EGX33)"
-      data-data-status-badge="badge--non-compliant"
-      data-period-end=""
-      data-issue-date=""
-      data-methodology="EGX33"
-      data-source="قائمة مؤشر EGX33 (مثال توضيحي)"
-      data-formula="غير مطبّق على الأسهم غير المتوافقة وفق منهجية EGX33."
-      data-reason="لا تُعرض نسبة تطهير أو درجة نقاء للأسهم غير المتوافقة وفق منهجية EGX33."
-    >البنك التجاري الدولي</option><option
-      value="EAST"
-      data-name="الشرقية للدخان"
-      data-ratio=""
-      data-purity=""
-      data-available="false"
-      data-status="non_compliant"
-      data-data-status="not_applicable"
-      data-data-status-label="غير منطبق (غير متوافق وفق منهجية EGX33)"
-      data-data-status-badge="badge--non-compliant"
-      data-period-end=""
-      data-issue-date=""
-      data-methodology="EGX33"
-      data-source="قائمة مؤشر EGX33 (مثال توضيحي)"
-      data-formula="غير مطبّق."
-      data-reason="لا تُعرض نسبة تطهير أو درجة نقاء للأسهم غير المتوافقة وفق منهجية EGX33."
-    >الشرقية للدخان</option><option
-      value="ORWE"
-      data-name="النساجون الشرقيون"
-      data-ratio=""
-      data-purity=""
-      data-available="false"
-      data-status="under_review"
-      data-data-status="under_review"
-      data-data-status-label="البيانات غير مكتملة / قيد المراجعة"
-      data-data-status-badge="badge--review"
-      data-period-end=""
-      data-issue-date=""
-      data-methodology="EGX33"
-      data-source="قوائم مالية قيد المراجعة الدورية"
-      data-formula="تُعرض المعادلة والنسبة فور اعتماد القوائم المالية الأحدث."
-      data-reason="البيانات غير مكتملة / قيد المراجعة: لا تتوفر نسبة تطهير أو درجة نقاء معتمدة حاليًا."
-    >النساجون الشرقيون</option><option
-      value="HRHO"
-      data-name="إي إف جي القابضة"
-      data-ratio=""
-      data-purity=""
-      data-available="false"
-      data-status="incomplete"
-      data-data-status="incomplete"
-      data-data-status-label="البيانات غير مكتملة / قيد المراجعة"
-      data-data-status-badge="badge--incomplete"
-      data-period-end=""
-      data-issue-date=""
-      data-methodology="EGX33"
-      data-source="بيانات مالية غير مكتملة حاليًا"
-      data-formula="غير متاح لحين توفر المدخلات المالية الرسمية المعتمدة."
-      data-reason="البيانات غير مكتملة / قيد المراجعة: لا تتوفر بيانات مالية معتمدة لحساب نسبة التطهير أو درجة النقاء حاليًا."
-    >إي إف جي القابضة</option><option
-      value="JUFO"
-      data-name="جهينة للصناعات الغذائية"
-      data-ratio=""
-      data-purity=""
-      data-available="false"
-      data-status="incomplete"
-      data-data-status="incomplete"
-      data-data-status-label="البيانات غير مكتملة / قيد المراجعة"
-      data-data-status-badge="badge--incomplete"
-      data-period-end="2026-09-30"
-      data-issue-date=""
-      data-methodology="EGX33"
-      data-source="القوائم المالية المنشورة (إيضاحات غير مكتملة)"
-      data-formula="معلّق لحين اكتمال المدخلات المعتمدة."
-      data-reason="البيانات غير مكتملة / قيد المراجعة: الإيضاحات المتممة وتاريخ الاعتماد غير مكتملة حاليًا؛ لذلك لا تُعرض نسبة تطهير أو درجة نقاء."
-    >جهينة للصناعات الغذائية</option>
+              <option value="ETEL">المصرية للاتصالات</option><option value="JUFO">جهينة للصناعات الغذائية</option><option value="ISPH">ابن سينا فارما</option><option value="TMGH">مجموعة طلعت مصطفى القابضة</option><option value="AMOC">الإسكندرية للزيوت المعدنية</option><option value="COMI">البنك التجاري الدولي - مصر</option><option value="FWRY">فوري لتكنولوجيا البنوك والمدفوعات الإلكترونية</option><option value="ABUK">أبو قير للأسمدة والصناعات الكيماوية</option><option value="SWDY">السويدي إليكتريك</option><option value="ADIB">مصرف أبو ظبي الإسلامي - مصر</option>
             </select>
             <span class="form-hint">تظهر نسبة التطهير التقديرية ودرجة النقاء وتفاصيل القوائم في بطاقة النتيجة بعد الحساب.</span>
           </div>
@@ -407,9 +215,10 @@
           <div class="form-field" style="margin-bottom:14px;">
             <label class="form-label" for="calc-mode">طريقة إدخال المبلغ الخاضع للتطهير</label>
             <select id="calc-mode" class="form-select">
-              <option value="total">إجمالي التوزيعات المستلمة (المبلغ الخاضع للتطهير) (ج.م)</option>
-              <option value="per-share">عدد الأسهم × التوزيع النقدي لكل سهم</option>
+              <option value="total">أعرف إجمالي التوزيعات المستلمة</option>
+              <option value="per-share">احسب الإجمالي من عدد الأسهم والتوزيع للسهم</option>
             </select>
+            <span class="form-hint">كلا الخيارين يحسبان على نفس الأساس (إجمالي التوزيعات المستلمة)، وتختلف طريقة الإدخال فقط.</span>
           </div>
 
           <div id="calc-total-group" class="form-field field-with-info" style="margin-bottom:14px;">
@@ -493,13 +302,13 @@
               class="form-input tabular-nums"
               min="0"
               max="100"
-              step="0.01"
+              step="any"
               value=""
               placeholder="أدخل النسبة من 0 إلى 100"
               inputmode="decimal"
               required
             />
-            <span class="form-hint">عند اختيار سهم مكتمل البيانات تُعبّأ النسبة تلقائيًا، أو يمكنك إدخال نسبة يدوية بين 0% و100%.</span>
+            <span class="form-hint">عند اختيار سهم متاح البيانات تُعبّأ النسبة المعتمدة تلقائيًا، أو يمكنك إدخال نسبة يدوية بين 0% و100%.</span>
           </div>
 
           <div id="calc-error" class="notice notice--error notice--compact" hidden role="alert">
@@ -607,7 +416,7 @@
           تساعدك الحاسبة على تقدير مبلغ التطهير للأسهم المصنّفة <strong>متوافق وفق منهجية EGX33</strong>. كما يعرض الموقع <strong>درجة النقاء (= 100% − نسبة التطهير)</strong> للعرض فقط من نفس فترة القوائم المالية ونفس المنهجية، إلى جانب <strong>تاريخ إصدار/اعتماد القوائم المالية</strong> (في الموقع فقط). وعند غياب بيانات معتمدة تظهر حالة <strong>«البيانات غير مكتملة / قيد المراجعة»</strong> دون أي أرقام مخترعة.
         </p>
         <p style="margin:0;color:var(--text-secondary);">
-          يمكنك مراجعة أمثلة مثل <a href="/nabd-alsouq-preview/stocks/TMGH/">طلعت مصطفى القابضة</a> أو <a href="/nabd-alsouq-preview/stocks/HRHO/">حالة البيانات غير المكتملة</a>، أو تصفّح <a href="/nabd-alsouq-preview/stocks/">دليل الأسهم الكامل</a> وقراءة <a href="/nabd-alsouq-preview/methodology/#pillar-purification">منهجية التطهير والأسئلة الشائعة</a>.
+          يمكنك مراجعة صفحة سهم <a href="/nabd-alsouq-preview/stocks/ETEL/">المصرية للاتصالات</a> (بيانات متاحة ومعتمدة) أو <a href="/nabd-alsouq-preview/stocks/TMGH/">طلعت مصطفى القابضة</a> (قيد المراجعة)، أو تصفّح <a href="/nabd-alsouq-preview/stocks/">دليل الأسهم الكامل</a> وقراءة <a href="/nabd-alsouq-preview/methodology/#pillar-purification">منهجية التطهير والأسئلة الشائعة</a>.
         </p>
       </div>
     </section>
@@ -703,6 +512,7 @@
 
   <script src="/nabd-alsouq-preview/assets/js/theme.js" defer></script>
   <script src="/nabd-alsouq-preview/assets/js/nav.js" defer></script>
+  <script src="/nabd-alsouq-preview/assets/js/api-client.js" defer></script>
   <script src="/nabd-alsouq-preview/assets/js/calculator.js" defer></script>
 </body>
 </html>
