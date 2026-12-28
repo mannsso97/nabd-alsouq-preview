@@ -53,6 +53,106 @@
   const analysisBodyEl = document.getElementById('stock-analysis-body');
 
   const shariaBodyEl = document.getElementById('stock-sharia-body');
+  const relatedGridEl = document.getElementById('stock-related-grid');
+  const relatedNoticeEl = document.getElementById('stock-related-notice');
+
+  let currentStockIndexGroup = null;
+
+  function renderRelatedStocks(result) {
+    if (!relatedGridEl) return;
+
+    const data = result && result.data;
+    if (!data || !Array.isArray(data.stocks) || data.stocks.length === 0) {
+      if (relatedNoticeEl) relatedNoticeEl.innerHTML = '';
+      relatedGridEl.innerHTML =
+        '<div class="state-panel state-panel--error" id="stock-related-unavailable" style="grid-column:1 / -1;max-width:none;padding:20px;">' +
+        '<h3 class="state-panel__title" style="font-size:1.02rem;">الأسهم ذات الصلة غير متاحة حاليًا</h3>' +
+        '<p class="state-panel__text" style="margin-bottom:12px;">تعذّر جلب بيانات الأسهم ذات الصلة من الخادم حاليًا. يمكنك المحاولة لاحقًا أو تصفّح الدليل الكامل.</p>' +
+        '<div class="state-panel__actions"><a class="btn btn--outline btn--sm" href="' +
+        api.escapeHtml(api.BASE_PATH + '/nabd-alsouq-preview/stocks/') +
+        '">تصفّح دليل الأسهم</a></div>' +
+        '</div>';
+      return;
+    }
+
+    const freshness = data.freshness || {};
+    const delayLabel = freshness.delayLabel || 'بيانات متأخرة 15 دقيقة';
+    if (relatedNoticeEl) {
+      relatedNoticeEl.innerHTML = api.renderFreshnessNotice(result, freshness);
+    }
+
+    const others = data.stocks.filter(function (s) {
+      return s && s.symbol && String(s.symbol).toUpperCase() !== symbol;
+    });
+
+    const curObj = data.stocks.find(function (s) {
+      return s && s.symbol && String(s.symbol).toUpperCase() === symbol;
+    });
+    const targetGroup = currentStockIndexGroup || (curObj && curObj.indexGroup) || null;
+
+    const sameGroup = targetGroup
+      ? others.filter(function (s) { return s.indexGroup === targetGroup; })
+      : [];
+    const fallbackPool = others.filter(function (s) {
+      return !sameGroup.some(function (x) { return x.symbol === s.symbol; });
+    });
+    const picks = sameGroup.concat(fallbackPool).slice(0, 3);
+
+    if (!picks.length) {
+      relatedGridEl.innerHTML =
+        '<div class="state-panel" id="stock-related-unavailable" style="grid-column:1 / -1;max-width:none;padding:20px;">' +
+        '<p class="state-panel__text" style="margin-bottom:0;">لا تتوفر أسهم أخرى للعرض حاليًا.</p>' +
+        '</div>';
+      return;
+    }
+
+    relatedGridEl.innerHTML = picks
+      .map(function (s) {
+        const url = api.getStockPageUrl(s.symbol);
+        const price = api.formatPriceEgp(s.priceEgp);
+        const chg = api.formatChangePercent(s.changePercent);
+        return (
+          '<a class="card card--interactive" href="' +
+          api.escapeHtml(url) +
+          '" data-stock-card="' +
+          api.escapeHtml(s.symbol) +
+          '">' +
+          '<div class="stock-card__top">' +
+          '<div>' +
+          '<span class="stock-card__symbol tabular-nums">' +
+          api.escapeHtml(s.symbol) +
+          '</span>' +
+          '<h3 class="stock-card__name">' +
+          api.escapeHtml(s.arabicName || s.symbol) +
+          '</h3>' +
+          '<span class="stock-card__sector">' +
+          api.escapeHtml(s.sector || 'البورصة المصرية') +
+          '</span>' +
+          '</div>' +
+          '<span class="badge badge--review">' +
+          api.escapeHtml(s.indexGroup || 'EGX') +
+          '</span>' +
+          '</div>' +
+          '<div class="stock-card__metrics">' +
+          '<div>' +
+          '<span class="stock-price tabular-nums">' +
+          api.escapeHtml(price) +
+          '</span>' +
+          '<span class="stock-card__sector"> (' +
+          api.escapeHtml(delayLabel) +
+          ')</span>' +
+          '</div>' +
+          '<span class="' +
+          api.escapeHtml(chg.cls) +
+          ' tabular-nums">' +
+          api.escapeHtml(chg.text) +
+          '</span>' +
+          '</div>' +
+          '</a>'
+        );
+      })
+      .join('');
+  }
 
   function showUnavailable(title, message) {
     if (unavailablePanel) unavailablePanel.hidden = false;
@@ -338,6 +438,7 @@
     api.fetchStockDetail(symbol).then(renderQuote);
     api.fetchAnalysis(symbol).then(renderAnalysis);
     api.fetchShariaStock(symbol).then(renderSharia);
+    api.fetchStocks().then(renderRelatedStocks);
   }
 
   if (retryBtn) {
