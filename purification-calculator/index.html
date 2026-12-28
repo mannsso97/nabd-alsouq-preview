@@ -179,7 +179,7 @@
     <header class="page-head">
       <h1 class="page-head__title">حاسبة تطهير الأسهم التقديرية في البورصة المصرية</h1>
       <p class="page-head__desc">
-        اختر السهم من القائمة لجلب بيانات التطهير المعتمدة من القوائم المالية، أو أدخل المبلغ والنسبة يدويًا ثم اضغط «احسب».
+        ابحث عن السهم بالاسم أو الرمز لجلب بيانات التطهير المعتمدة من القوائم المالية، أو أدخل المبلغ والنسبة يدويًا ثم اضغط «احسب».
       </p>
     </header>
 
@@ -200,12 +200,58 @@
 
         <form id="purification-form" novalidate>
           <div class="form-field" style="margin-bottom:14px;">
-            <label class="form-label" for="calc-stock">اختر السهم (اختياري)</label>
-            <select id="calc-stock" class="form-select">
-              <option value="" selected>اختر السهم أو اتركه للإدخال اليدوي</option>
-              <option value="ETEL">المصرية للاتصالات</option><option value="JUFO">جهينة للصناعات الغذائية</option><option value="ISPH">ابن سينا فارما</option><option value="TMGH">مجموعة طلعت مصطفى القابضة</option><option value="AMOC">الإسكندرية للزيوت المعدنية</option><option value="COMI">البنك التجاري الدولي - مصر</option><option value="FWRY">فوري لتكنولوجيا البنوك والمدفوعات الإلكترونية</option><option value="ABUK">أبو قير للأسمدة والصناعات الكيماوية</option><option value="SWDY">السويدي إليكتريك</option><option value="ADIB">مصرف أبو ظبي الإسلامي - مصر</option>
-            </select>
-            <span class="form-hint">تظهر نسبة التطهير التقديرية ودرجة النقاء وتفاصيل القوائم في بطاقة النتيجة بعد الحساب.</span>
+            <label class="form-label" for="calc-stock-search">اختر السهم أو ابحث عنه (اختياري)</label>
+            <div class="stock-combobox" id="calc-stock-combobox">
+              <div class="stock-combobox__control">
+                <input
+                  type="text"
+                  id="calc-stock-search"
+                  class="form-input stock-combobox__input"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="calc-stock-listbox"
+                  aria-activedescendant=""
+                  autocomplete="off"
+                  spellcheck="false"
+                  value=""
+                  placeholder="ابحث باسم السهم أو الرمز (مثل: المصرية أو ETEL)"
+                />
+                <button
+                  type="button"
+                  id="calc-stock-clear"
+                  class="stock-combobox__btn stock-combobox__clear"
+                  aria-label="مسح البحث واختيار السهم"
+                  title="مسح"
+                  hidden
+                >×</button>
+                <button
+                  type="button"
+                  id="calc-stock-toggle"
+                  class="stock-combobox__btn stock-combobox__toggle"
+                  aria-label="فتح أو إغلاق قائمة الأسهم"
+                  tabindex="-1"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+              </div>
+              <input type="hidden" id="calc-stock" value="" />
+              <div
+                id="calc-stock-listbox"
+                class="stock-combobox__listbox"
+                role="listbox"
+                aria-label="قائمة أسهم البورصة المصرية"
+                hidden
+              >
+                <div id="calc-stock-options"><div role="option" id="calc-stock-opt-0" class="stock-combobox__option" data-symbol="ETEL" aria-selected="false">المصرية للاتصالات</div><div role="option" id="calc-stock-opt-1" class="stock-combobox__option" data-symbol="JUFO" aria-selected="false">جهينة للصناعات الغذائية</div><div role="option" id="calc-stock-opt-2" class="stock-combobox__option" data-symbol="ISPH" aria-selected="false">ابن سينا فارما</div><div role="option" id="calc-stock-opt-3" class="stock-combobox__option" data-symbol="TMGH" aria-selected="false">مجموعة طلعت مصطفى القابضة</div><div role="option" id="calc-stock-opt-4" class="stock-combobox__option" data-symbol="AMOC" aria-selected="false">الإسكندرية للزيوت المعدنية</div><div role="option" id="calc-stock-opt-5" class="stock-combobox__option" data-symbol="COMI" aria-selected="false">البنك التجاري الدولي - مصر</div><div role="option" id="calc-stock-opt-6" class="stock-combobox__option" data-symbol="FWRY" aria-selected="false">فوري لتكنولوجيا البنوك والمدفوعات الإلكترونية</div><div role="option" id="calc-stock-opt-7" class="stock-combobox__option" data-symbol="ABUK" aria-selected="false">أبو قير للأسمدة والصناعات الكيماوية</div><div role="option" id="calc-stock-opt-8" class="stock-combobox__option" data-symbol="SWDY" aria-selected="false">السويدي إليكتريك</div><div role="option" id="calc-stock-opt-9" class="stock-combobox__option" data-symbol="ADIB" aria-selected="false">مصرف أبو ظبي الإسلامي - مصر</div></div>
+                <div id="calc-stock-no-results" class="stock-combobox__empty" role="status" hidden>
+                  لا توجد أسهم مطابقة لبحثك. جرّب اسمًا أو رمزًا آخر، أو اترك الحقل فارغًا للإدخال اليدوي.
+                </div>
+              </div>
+            </div>
+            <span class="form-hint">يمكنك البحث باسم السهم العربي أو الرمز؛ وتظهر نسبة التطهير التقديرية ودرجة النقاء وتفاصيل القوائم في بطاقة النتيجة بعد الحساب.</span>
           </div>
 
           <div id="calc-stock-warning" class="notice notice--illustrative notice--compact" hidden role="status">
