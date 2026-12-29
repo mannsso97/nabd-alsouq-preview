@@ -8,7 +8,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/TMGH/",
+    "url": "/stocks/TMGH/",
     "searchText": "TMGH طلعت مصطفى القابضة مجموعة طلعت مصطفى القابضة Talaat Moustafa Group Holding العقارات"
   },
   {
@@ -20,7 +20,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/ETEL/",
+    "url": "/stocks/ETEL/",
     "searchText": "ETEL المصرية للاتصالات المصرية للاتصالات Telecom Egypt الاتصالات وتكنولوجيا المعلومات"
   },
   {
@@ -32,7 +32,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/FWRY/",
+    "url": "/stocks/FWRY/",
     "searchText": "FWRY فوري للمدفوعات فوري لتكنولوجيا البنوك والمدفوعات Fawry for Banking Technology الاتصالات وتكنولوجيا المعلومات"
   },
   {
@@ -44,7 +44,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/ABUK/",
+    "url": "/stocks/ABUK/",
     "searchText": "ABUK أبو قير للأسمدة أبو قير للأسمدة والصناعات الكيماوية Abu Qir Fertilizers الموارد الأساسية والكيماويات"
   },
   {
@@ -56,7 +56,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/MFPC/",
+    "url": "/stocks/MFPC/",
     "searchText": "MFPC موبكو للأسمدة مصر لإنتاج الأسمدة - موبكو Misr Fertilizers Production (MOPCO) الموارد الأساسية والكيماويات"
   },
   {
@@ -68,7 +68,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/SWDY/",
+    "url": "/stocks/SWDY/",
     "searchText": "SWDY السويدي إلكتريك السويدي إلكتريك Elsewedy Electric الصناعة والخدمات الصناعية"
   },
   {
@@ -80,7 +80,7 @@
     "status": "compliant",
     "statusShortLabel": "متوافق (EGX33)",
     "badgeClass": "badge--compliant",
-    "url": "/nabd-alsouq-preview/stocks/ADIB/",
+    "url": "/stocks/ADIB/",
     "searchText": "ADIB أبو ظبي الإسلامي - مصر مصرف أبو ظبي الإسلامي - مصر Abu Dhabi Islamic Bank Egypt البنوك والخدمات المالية"
   },
   {
@@ -92,7 +92,7 @@
     "status": "non_compliant",
     "statusShortLabel": "غير متوافق",
     "badgeClass": "badge--non-compliant",
-    "url": "/nabd-alsouq-preview/stocks/COMI/",
+    "url": "/stocks/COMI/",
     "searchText": "COMI البنك التجاري الدولي البنك التجاري الدولي - مصر Commercial International Bank (CIB) البنوك والخدمات المالية"
   },
   {
@@ -104,7 +104,7 @@
     "status": "non_compliant",
     "statusShortLabel": "غير متوافق",
     "badgeClass": "badge--non-compliant",
-    "url": "/nabd-alsouq-preview/stocks/EAST/",
+    "url": "/stocks/EAST/",
     "searchText": "EAST الشرقية للدخان الشرقية - إيسترن كومباني Eastern Company الأغذية والمشروبات والسلع الاستهلاكية"
   },
   {
@@ -116,7 +116,7 @@
     "status": "under_review",
     "statusShortLabel": "قيد المراجعة",
     "badgeClass": "badge--review",
-    "url": "/nabd-alsouq-preview/stocks/ORWE/",
+    "url": "/stocks/ORWE/",
     "searchText": "ORWE النساجون الشرقيون النساجون الشرقيون للسجاد Oriental Weavers المنسوجات والسلع المعمرة"
   },
   {
@@ -128,7 +128,7 @@
     "status": "incomplete",
     "statusShortLabel": "بيانات غير مكتملة",
     "badgeClass": "badge--incomplete",
-    "url": "/nabd-alsouq-preview/stocks/HRHO/",
+    "url": "/stocks/HRHO/",
     "searchText": "HRHO إي إف جي القابضة مجموعة إي إف جي القابضة EFG Holding البنوك والخدمات المالية"
   },
   {
@@ -140,7 +140,7 @@
     "status": "incomplete",
     "statusShortLabel": "بيانات غير مكتملة",
     "badgeClass": "badge--incomplete",
-    "url": "/nabd-alsouq-preview/stocks/JUFO/",
+    "url": "/stocks/JUFO/",
     "searchText": "JUFO جهينة للصناعات الغذائية جهينة للصناعات الغذائية Juhayna Food Industries الأغذية والمشروبات والسلع الاستهلاكية"
   }
 ]
