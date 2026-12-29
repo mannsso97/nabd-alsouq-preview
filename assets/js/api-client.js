@@ -184,11 +184,11 @@
 
   function getStockPageUrl(symbol) {
     const clean = String(symbol || '').trim().toUpperCase();
-    if (!clean) return BASE_PATH + '/nabd-alsouq-preview/stocks/';
+    if (!clean) return BASE_PATH + '/stocks/';
     if (STATIC_STOCKS.has(clean)) {
-      return BASE_PATH + '/nabd-alsouq-preview/stocks/' + encodeURIComponent(clean) + '/';
+      return BASE_PATH + '/stocks/' + encodeURIComponent(clean) + '/';
     }
-    return BASE_PATH + '/nabd-alsouq-preview/stocks/view/?symbol=' + encodeURIComponent(clean);
+    return BASE_PATH + '/stocks/view/?symbol=' + encodeURIComponent(clean);
   }
 
   function renderFreshnessNotice(result, freshness) {

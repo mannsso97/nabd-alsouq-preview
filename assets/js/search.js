@@ -5,7 +5,7 @@
 
   const api = window.NabdApi;
   const basePath = (document.documentElement.getAttribute('data-base-path') || '').replace(/\/+$/, '');
-  const stocksDirUrl = basePath + '/nabd-alsouq-preview/stocks/';
+  const stocksDirUrl = basePath + '/stocks/';
 
   let cachedAllStocks = null;
   let allStocksPromise = null;
@@ -92,7 +92,7 @@
         currentMatches
           .slice(0, 7)
           .map(function (item) {
-            const url = api ? api.getStockPageUrl(item.symbol) : basePath + '/nabd-alsouq-preview/stocks/';
+            const url = api ? api.getStockPageUrl(item.symbol) : basePath + '/stocks/';
             const price = api ? api.formatPriceEgp(item.priceEgp) : '';
             const chg = api ? api.formatChangePercent(item.changePercent) : { text: '', cls: '' };
             return (

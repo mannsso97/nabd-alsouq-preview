@@ -69,7 +69,7 @@
         '<h3 class="state-panel__title" style="font-size:1.02rem;">الأسهم ذات الصلة غير متاحة حاليًا</h3>' +
         '<p class="state-panel__text" style="margin-bottom:12px;">تعذّر جلب بيانات الأسهم ذات الصلة من الخادم حاليًا. يمكنك المحاولة لاحقًا أو تصفّح الدليل الكامل.</p>' +
         '<div class="state-panel__actions"><a class="btn btn--outline btn--sm" href="' +
-        api.escapeHtml(api.BASE_PATH + '/nabd-alsouq-preview/stocks/') +
+        api.escapeHtml(api.BASE_PATH + '/stocks/') +
         '">تصفّح دليل الأسهم</a></div>' +
         '</div>';
       return;
