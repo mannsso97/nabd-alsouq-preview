@@ -48,7 +48,8 @@
     const freshness = data.freshness || {};
     const statusText = api.formatMarketStatus(freshness.marketStatus);
     const delayText = freshness.delayLabel || 'بيانات متأخرة 15 دقيقة';
-    const tsText = api.formatCairoTimestamp(freshness.asOf);
+    const firstIdxTs = data.indices[0] && data.indices[0].dataTimestamp;
+    const tsText = api.formatMarketTimestampLabel(firstIdxTs, freshness);
 
     if (marketStatusEl) marketStatusEl.textContent = statusText;
     if (delayLabelEl) delayLabelEl.textContent = delayText;
@@ -72,7 +73,7 @@
             typeof idx.change === 'number'
               ? (idx.change > 0 ? '+' : '') + api.formatNumber(idx.change, 2)
               : '—';
-          const idxTs = api.formatCairoTimestamp(idx.dataTimestamp || freshness.asOf);
+          const idxTsLabel = api.formatMarketTimestampLabel(idx.dataTimestamp, freshness);
           return (
             '<article class="card index-card" data-index-code="' +
             api.escapeHtml(idx.code) +
@@ -103,8 +104,8 @@
             api.escapeHtml(api.formatVolume(idx.volume)) +
             '</strong></span>' +
             '</div>' +
-            '<div class="index-card__time">التحديث: <span class="tabular-nums">' +
-            api.escapeHtml(idxTs) +
+            '<div class="index-card__time"><span class="tabular-nums">' +
+            api.escapeHtml(idxTsLabel) +
             '</span></div>' +
             '</article>'
           );
@@ -175,14 +176,15 @@
           return;
         }
 
-        if (nameEl && live.arabicName) nameEl.textContent = live.arabicName;
+        if (nameEl && live.arabicName) nameEl.innerHTML = api.formatStockNameHtml(live.arabicName, live.symbol);
         if (sectorEl && live.sector) sectorEl.textContent = live.sector;
         if (indexEl) {
           indexEl.textContent = live.indexGroup || 'EGX';
           indexEl.className = 'badge badge--review';
         }
         if (priceEl) priceEl.textContent = api.formatPriceEgp(live.priceEgp);
-        if (delayEl) delayEl.textContent = ' (' + (freshness.delayLabel || 'متأخر 15 دقيقة') + ')';
+        // Delay notice is shown clearly once in the top market bar & footer (avoid repeating on every card)
+        if (delayEl) delayEl.textContent = '';
         if (changeEl) {
           const chg = api.formatChangePercent(live.changePercent);
           changeEl.textContent = chg.text;

@@ -58,7 +58,7 @@
       api.escapeHtml(stock.symbol) +
       '</span>' +
       '<h3 class="stock-card__name">' +
-      api.escapeHtml(stock.arabicName || stock.symbol) +
+      api.formatStockNameHtml(stock.arabicName, stock.symbol) +
       '</h3>' +
       '<span class="stock-card__sector">' +
       api.escapeHtml(stock.sector || 'البورصة المصرية') +
@@ -73,9 +73,6 @@
       '<span class="stock-price tabular-nums">' +
       api.escapeHtml(priceText) +
       '</span>' +
-      '<span class="stock-card__sector"> (' +
-      api.escapeHtml(delayLabelText) +
-      ')</span>' +
       '</div>' +
       '<span class="' +
       api.escapeHtml(chg.cls) +
@@ -200,8 +197,9 @@
         statusBadge.className =
           result.staleFallback || result.stale ? 'badge badge--incomplete' : 'badge badge--review';
       }
+      const firstTs = data.stocks[0] && data.stocks[0].dataTimestamp;
       if (delayEl) delayEl.textContent = delayLabelText;
-      if (asOfEl) asOfEl.textContent = 'آخر تحديث: ' + api.formatCairoTimestamp(freshness.asOf);
+      if (asOfEl) asOfEl.textContent = api.formatMarketTimestampLabel(firstTs, freshness);
       if (staleNotice) staleNotice.innerHTML = api.renderFreshnessNotice(result, freshness);
 
       allStocks = data.stocks;

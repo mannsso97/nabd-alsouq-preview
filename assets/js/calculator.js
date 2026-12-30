@@ -360,6 +360,10 @@
       opt.setAttribute('aria-selected', item.symbol === activeSymbol ? 'true' : 'false');
       // UX Fix #1: STRICTLY name-only visible text (symbol is searchable but never shown in option text)
       opt.textContent = item.nameAr;
+      if (api && typeof api.hasArabicScript === 'function' && !api.hasArabicScript(item.nameAr)) {
+        opt.setAttribute('dir', 'ltr');
+        opt.classList.add('stock-combobox__option--en');
+      }
 
       opt.addEventListener('mousedown', function (event) {
         event.preventDefault();

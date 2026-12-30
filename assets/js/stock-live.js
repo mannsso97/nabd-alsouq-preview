@@ -123,7 +123,7 @@
           api.escapeHtml(s.symbol) +
           '</span>' +
           '<h3 class="stock-card__name">' +
-          api.escapeHtml(s.arabicName || s.symbol) +
+          api.formatStockNameHtml(s.arabicName, s.symbol) +
           '</h3>' +
           '<span class="stock-card__sector">' +
           api.escapeHtml(s.sector || 'البورصة المصرية') +
@@ -138,9 +138,6 @@
           '<span class="stock-price tabular-nums">' +
           api.escapeHtml(price) +
           '</span>' +
-          '<span class="stock-card__sector"> (' +
-          api.escapeHtml(delayLabel) +
-          ')</span>' +
           '</div>' +
           '<span class="' +
           api.escapeHtml(chg.cls) +
@@ -195,10 +192,10 @@
       document.title = 'سهم ' + displayName + ' (' + s.symbol + ') — نبض السوق';
       if (breadcrumbCurrent) {
         breadcrumbCurrent.innerHTML =
-          api.escapeHtml(displayName) + ' (<span class="tabular-nums">' + api.escapeHtml(s.symbol) + '</span>)';
+          api.formatStockNameHtml(displayName, s.symbol) + ' (<span class="tabular-nums">' + api.escapeHtml(s.symbol) + '</span>)';
       }
       if (titleEl) {
-        titleEl.textContent = 'سهم ' + displayName + ' (' + s.symbol + ')';
+        titleEl.innerHTML = 'سهم ' + api.formatStockNameHtml(displayName, s.symbol) + ' (<span class="tabular-nums">' + api.escapeHtml(s.symbol) + '</span>)';
       }
     }
 
@@ -251,7 +248,7 @@
     }
 
     if (quoteTsEl) {
-      quoteTsEl.textContent = api.formatCairoTimestamp(data.quoteTimestamp || s.dataTimestamp || f.asOf);
+      quoteTsEl.textContent = api.formatMarketTimestampLabel(data.quoteTimestamp || s.dataTimestamp, f);
     }
 
     if (noticeEl) {

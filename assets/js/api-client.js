@@ -213,11 +213,64 @@
     return '';
   }
 
+  function hasArabicScript(str) {
+    return /[\u0600-\u06FF]/.test(String(str || ''));
+  }
+
+  function formatStockNameHtml(name, symbol) {
+    const raw = String(name || symbol || '').trim();
+    if (!raw) return '';
+    if (hasArabicScript(raw)) {
+      return escapeHtml(raw);
+    }
+    return '<bdi dir="ltr" class="stock-name-en">' + escapeHtml(raw) + '</bdi>';
+  }
+
+  /**
+   * Honest market timestamp display using ONLY actual API fields:
+   * - Distinguishes "بيانات حتى" (actual quote/data time) from "تم الجلب" (server fetch time).
+   * - When market is CLOSED and dataTimestamp equals fetch time (<5s diff), displays
+   *   "آخر إغلاق متاح · تم الجلب: ..." instead of implying current clock is trading time.
+   */
+  function formatMarketTimestampLabel(dataTs, freshness) {
+    const f = freshness || {};
+    const asOf = f.asOf || null;
+    const status = f.marketStatus || '';
+    const dMs = dataTs ? Date.parse(dataTs) : NaN;
+    const aMs = asOf ? Date.parse(asOf) : NaN;
+    const hasData = Number.isFinite(dMs);
+    const hasAsOf = Number.isFinite(aMs);
+
+    if (!hasData && !hasAsOf) {
+      return 'وقت الجلسة غير محدد من المصدر';
+    }
+
+    const sameAsFetch = hasData && hasAsOf && Math.abs(dMs - aMs) < 5000;
+
+    if (hasData && hasAsOf && !sameAsFetch) {
+      return 'بيانات حتى: ' + formatCairoTimestamp(dataTs) + ' · تم الجلب: ' + formatCairoTimestamp(asOf);
+    }
+
+    if (status === 'CLOSED') {
+      const fetchStr = formatCairoTimestamp(asOf || dataTs);
+      return 'آخر إغلاق متاح · تم الجلب: ' + fetchStr;
+    }
+
+    if (hasData && !hasAsOf) {
+      return 'بيانات حتى: ' + formatCairoTimestamp(dataTs);
+    }
+
+    return 'تم الجلب: ' + formatCairoTimestamp(asOf || dataTs);
+  }
+
   window.NabdApi = {
     API_BASE: API_BASE,
     BASE_PATH: BASE_PATH,
     STATIC_STOCKS: STATIC_STOCKS,
     escapeHtml: escapeHtml,
+    hasArabicScript: hasArabicScript,
+    formatStockNameHtml: formatStockNameHtml,
+    formatMarketTimestampLabel: formatMarketTimestampLabel,
     fetchHealth: function () {
       return fetchJsonWithFallback('/health', 'health');
     },

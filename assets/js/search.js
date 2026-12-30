@@ -104,7 +104,7 @@
               escapeHtml(item.symbol) +
               '</span>' +
               '<span class="search-results__name">' +
-              escapeHtml(item.arabicName || item.symbol) +
+              (api && api.formatStockNameHtml ? api.formatStockNameHtml(item.arabicName, item.symbol) : escapeHtml(item.arabicName || item.symbol)) +
               (item.sector ? ' · ' + escapeHtml(item.sector) : '') +
               '</span>' +
               '</span>' +
