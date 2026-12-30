@@ -308,7 +308,7 @@
       (a.summary ? '<p class="analysis-summary">' + api.escapeHtml(a.summary) + '</p>' : '') +
       '<div class="meta-list">' +
       (a.entryZone
-        ? '<div class="meta-row"><span class="meta-row__key">منطقة الاهتمام التعليمية</span><span class="meta-row__val tabular-nums">' +
+        ? '<div class="meta-row"><span class="meta-row__key">منطقة الدعم التعليمية</span><span class="meta-row__val tabular-nums">' +
           api.escapeHtml(a.entryZone) +
           '</span></div>'
         : '') +
